@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="CyberIncidentTracker.vcxproj" Id="00feef09-f364-4e17-86bf-54f29c7daa18" />
+</Solution>
