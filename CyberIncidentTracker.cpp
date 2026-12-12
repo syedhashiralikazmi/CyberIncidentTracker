@@ -2,88 +2,69 @@
 #include <string>
 using namespace std;
 
-struct Incident {
-	int id;
+struct incidentReport {
+	int trackingID;
 	string reporterName;
-	string title;
-	string category; 
-	string severity; // Low, Medium, High, Critical
-	string status;   // Open, Investigating, Resolved
-	string description;
+	string incidentTitle;
+	string threatCategory;
+	string severity;
+	string detailedDescription;
 };
 
-void userMenu();
-void adminMenu();
-string registerAccount(bool);
-string login();
-void submitIncidentReport();
+struct user {
+	string userNames;
+	string passwords;
+};
+
+struct userLoginData {
+	user users[16][2] = { "admin@123", "Ali","Zeeshan Haider","Ahmed Raza" };
+	string userNames = 
+	string passwords[16] = { "admin123#", "0001","0002","0003" };
+	void loginPage();
+};
 
 int main()
 {
 	int choice = 0;
-	cout << "\n\t====================================="
-		 << "\n\t    Cyber Incident Report Tracker    "
-		 << "\n\t====================================="
-		 << "\n\t1. User "
-		 << "\n\t2. Admin "
-		 << "\n\t3. Exit "
-		 <<"\n\n\tSelect your choice (1-3): ";
-	cin >> choice;
+	userLoginData i_userLoginData;
 
-	switch (choice){
-		case 1:userMenu();break;
+	cout << "\n================================"
+		 << "\n  Cyber Incident Report System  "
+		 << "\n================================"
+		 << "\n1. Admin \n2.User \n3.Exit";
+	cin >> choice;
+	switch (choice)
+	{
+		case 1:i_userLoginData.loginPage();break;
 		case 2:break;
 		case 3:break;
+
 	}
-
-	return 0;
 }
-//string registerAccount(bool isUser) {
-//	string userName;
-//	string password;
-//	if (isUser)
-//	{
-//		cout << "\n\t====================================="
-//			 << "\n\t Register Account                    "
-//			 << "\n\t====================================="
-//			 << "\n\tUser name: ";
-//		cin >> userName;
-//		cout << "\tPassword: ";
-//		cin >> password;
-//		userMenu(true);
-//	}
-//	return "a";
-//}
+void userLoginData::loginPage() {
 
-// User Menu
-// This menu will handle user abilities aur abi ya sirf ui ha (CLI)
-void userMenu()
-{
-		int choice = 0;
-		cout << "\n\t====================================="
-			<< "\n\t          User Dashboard			  "
-			<< "\n\t====================================="
-			<< "\n\t1. Submit cyber incident "
-			<< "\n\t2. View My report  "
-			<< "\n\t3. Update profile "
-			<< "\n\t4. Exit "
-			<< "\n\n\tSelect your choice (1-3): ";
-		cin >> choice;
-		switch (choice) {
-		case 1: submitIncidentReport();break;
-		case 3:break;
-		}	
-}
-// Admin Menu
-// These arre just menu --- I know its look too bad because in my opinion the ui work should be in different file --
-void adminMenu()
-{
+	string userName;
+	string password;
 
-}
-void submitIncidentReport()
-{
+	cout << "\n=========="
+		 << "\n  Login   "
+		 << "\n=========="
+		 << "\nUser Name: ";
+	cin >> userName;
 
-	Incident newIncident;
-	cout << "Reporter Name: ";
-	getline(cin, newIncident.reporterName);
+	cout << "Password: ";
+	cin >> password;
+
+	if (userName == userNames && password == passwords)
+	{
+		//adminMenu();
+		cout << "Login..";
+	}
+	else if (userName == )
+	{
+
+	}
+	else {
+		cout << "Invalid username or password!";
+	}
 }
