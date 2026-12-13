@@ -17,16 +17,19 @@ struct user {
 };
 
 struct userLoginData {
-	user users[16][2] = { "admin@123", "Ali","Zeeshan Haider","Ahmed Raza" };
-	string userNames = 
-	string passwords[16] = { "admin123#", "0001","0002","0003" };
+	user users[4][2] = {
+				{ "admin@123", "admin123#"},
+				{ "Ali", "0001"},
+				{ "Zeeshan Haider","0002" },
+				{ "Ahmed Raza", "0002"},
+	};
 	void loginPage();
 };
 
 int main()
 {
 	int choice = 0;
-	userLoginData i_userLoginData;
+	userLoginData auth;
 
 	cout << "\n================================"
 		 << "\n  Cyber Incident Report System  "
@@ -35,7 +38,7 @@ int main()
 	cin >> choice;
 	switch (choice)
 	{
-		case 1:i_userLoginData.loginPage();break;
+		case 1:auth.loginPage();break;
 		case 2:break;
 		case 3:break;
 
@@ -50,21 +53,29 @@ void userLoginData::loginPage() {
 		 << "\n  Login   "
 		 << "\n=========="
 		 << "\nUser Name: ";
-	cin >> userName;
+	getline(cin, userName);
+	cin.ignore();
 
 	cout << "Password: ";
-	cin >> password;
 
-	if (userName == userNames && password == passwords)
+	getline(cin, password);
+	cin.ignore();
+
+	bool isAuthorized = false;
+	for (int i = 0; i < 16; i++) {
+		if (users[i][0].userNames == userName && users[i][1].passwords == password)
+		{
+			isAuthorized = true;
+			break;
+		}
+		else {
+			cout << "Invalid username or password!";
+		}
+	}
+
+	if (isAuthorized)
 	{
 		//adminMenu();
 		cout << "Login..";
-	}
-	else if (userName == )
-	{
-
-	}
-	else {
-		cout << "Invalid username or password!";
 	}
 }
