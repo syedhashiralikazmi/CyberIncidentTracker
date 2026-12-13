@@ -1,10 +1,19 @@
+/********************************************************************************
+*	Cyber Incident Report Tracking System (v1.0.3)
+*	Console based SOC incident reporting and tracking
+* 
+*	@Syed Hashir Ali Kazmi
+*	Github: https://github.com/syedhashiralikazmi
+*	Linkedin: https://www.linkedin.com/in/syed-hashir-ali-kazmi-74648840a/
+********************************************************************************/
+
 #include <iostream>
 #include <string>
 using namespace std;
 
 struct incidentReport {
-	int trackingID;
-	string reporterName;
+	int trackingID;			
+	string reporterName;	
 	string incidentTitle;
 	string threatCategory;
 	string severity;
@@ -14,14 +23,15 @@ struct incidentReport {
 struct user {
 	string userNames;
 	string passwords;
+	string role;		// admin or user
 };
 
 struct userLoginData {
-	user users[4][2] = {
-				{ "admin@123", "admin123#"},
-				{ "Ali", "0001"},
-				{ "Zeeshan Haider","0002" },
-				{ "Ahmed Raza", "0002"},
+	user users[16] = {
+				{ "admin@123", "admin123#","admin"},
+				{ "Ali", "0001","admin"},
+				{ "Zeeshan Haider","0002","admin"},
+				{ "Ahmed Raza", "0002","admin"},
 	};
 	void loginPage();
 };
@@ -44,28 +54,33 @@ int main()
 
 	}
 }
+
+
 void userLoginData::loginPage() {
 
-	string userName;
-	string password;
+	string inputUsername;
+	string inputPassword;
+	string name;
+	bool isAuthorized = false;
+	string role;
 
 	cout << "\n=========="
 		 << "\n  Login   "
 		 << "\n=========="
 		 << "\nUser Name: ";
-	getline(cin, userName);
+	getline(cin, inputUsername);
 	cin.ignore();
 
 	cout << "Password: ";
-
-	getline(cin, password);
+	getline(cin, inputPassword);
 	cin.ignore();
 
-	bool isAuthorized = false;
+	
 	for (int i = 0; i < 16; i++) {
-		if (users[i][0].userNames == userName && users[i][1].passwords == password)
+		if (users[i].userNames == inputUsername && users[i].passwords == inputPassword)
 		{
 			isAuthorized = true;
+
 			break;
 		}
 		else {
