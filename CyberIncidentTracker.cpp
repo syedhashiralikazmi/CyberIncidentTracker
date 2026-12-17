@@ -24,73 +24,89 @@ struct user {
 	string userNames;
 	string passwords;
 	string role;		// admin or user
+	void loginPage(user []);
 };
 
-struct userLoginData {
+// Utility Function Prototype/Declaration
+void printHeader(string);
+void printBar(char = '=',int = 44);
+
+void inputString(string,string);
+
+int main()
+{
 	user users[16] = {
 				{ "admin@123", "admin123#","admin"},
 				{ "Ali", "0001","admin"},
 				{ "Zeeshan Haider","0002","admin"},
 				{ "Ahmed Raza", "0002","admin"},
 	};
-	void loginPage();
-};
-
-int main()
-{
 	int choice = 0;
-	userLoginData auth;
 
-	cout << "\n================================"
-		 << "\n  Cyber Incident Report System  "
-		 << "\n================================"
-		 << "\n1. Admin \n2.User \n3.Exit";
-	cin >> choice;
+	printHeader("Cyber Incident Report System");
+	cout<< "\n1.Login"
+		<< "\n2.Register"
+		<< "\n\nSelect any option: ";
+	cin>>choice;
+
 	switch (choice)
 	{
-		case 1:auth.loginPage();break;
-		case 2:break;
-		case 3:break;
-
+	case 1:user::loginPage(users);break;
+	case 2:break;
+	case 3:break;
 	}
+
 }
 
+//	Utility Function
 
-void userLoginData::loginPage() {
+void printBar(char ch, int lengthOfBorder)
+{
+	cout << endl;
+	for (int i = 0; i < lengthOfBorder; i++)
+	{
+		cout << ch;
+	}
+}
+void printHeader(string title)
+{
+	printBar();
+	cout << "\n\t" << title;
+	printBar();
+}
+void inputString(string& outputText, string& inputText)
+{
+	cout << outputText;
+	getline(cin >> ws, inputText);
+}
+
+// Login Function
+void user::loginPage(user userData[]) {
 
 	string inputUsername;
 	string inputPassword;
-	string name;
 	bool isAuthorized = false;
-	string role;
 
-	cout << "\n=========="
-		 << "\n  Login   "
-		 << "\n=========="
-		 << "\nUser Name: ";
-	getline(cin, inputUsername);
-	cin.ignore();
-
-	cout << "Password: ";
-	getline(cin, inputPassword);
-	cin.ignore();
+	printHeader("Login");
+	inputString("User name: ", inputUsername);
+	inputString("Password: ", inputPassword);
 
 	
-	for (int i = 0; i < 16; i++) {
-		if (users[i].userNames == inputUsername && users[i].passwords == inputPassword)
-		{
-			isAuthorized = true;
+	//for (int i = 0; i < 16; i++) {
+	//	if (users[i].userNames == inputUsername && users[i].passwords == inputPassword)
+	//	{
+	//		isAuthorized = true;
 
-			break;
-		}
-		else {
-			cout << "Invalid username or password!";
-		}
-	}
+	//		break;
+	//	}
+	//	else {
+	//		cout << "Invalid username or password!";
+	//	}
+	//}
 
-	if (isAuthorized)
-	{
-		//adminMenu();
-		cout << "Login..";
-	}
+	//if (isAuthorized)
+	//{
+	//	//adminMenu();
+	//	cout << "Login..";
+	//}
 }
