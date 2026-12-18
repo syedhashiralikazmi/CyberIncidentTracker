@@ -18,6 +18,9 @@ struct incidentReport {
 	string threatCategory;
 	string severity;
 	string detailedDescription;
+
+	void inputReport();
+	void displayReport();
 };
 
 struct user {
@@ -26,18 +29,20 @@ struct user {
 	string role;		// admin or user
 };
 
-// Utility Function Prototype/Declaration
+// Utility Function (Prototype/Declaration)
 void printHeader(const string&);
 void printBar(const char& = '=', const int& = 44);
+void printDataInBox(const string&, const string&);
 void inputString(const string&, string&);
 
 // Menu functions
 void mainMenu();
-void adminMenu();
+void adminMenu(string&);
 void userMenu();
 
 void loginPage(const user[], int&);
 void registerPage();
+
 int main()
 {
 	mainMenu();
@@ -59,6 +64,13 @@ void printHeader(const string& title)
 	cout << "\n\t" << title;
 	printBar();
 }
+void printDataInBox(const string& heading,const string& value)
+{
+	cout << "\n+-----------+"
+		 << "\n|"<<heading<<"  | "
+		 << "\n|"<< value <<"  |"
+		 << "\n+-----------+";
+}
 void inputString(const string& outputText, string& inputText)
 {
 	cout << outputText;
@@ -69,11 +81,18 @@ void inputString(const string& outputText, string& inputText)
 void mainMenu()
 {
 	const int MAX_USERS = 16;
+	const int MAX_REPORT_SIZE= 35;
 	user users[MAX_USERS] = {
 				{ "admin@123", "admin123#","admin"},
 				{ "Ali", "0001","user"},
 				{ "Zeeshan Haider","0002","user"},
 				{ "Ahmed Raza", "0002","user"}
+	};
+
+	incidentReport i_reportData[MAX_REPORT_SIZE] = {
+	//	ID |	reporterName | reportTitle |	threatCategory|  severity | descrption
+		{0,"Alberto","Unapproved Admin Login From New IP","Unauthorized Access","High","Unapproved Admin Login From New IP"},
+		{1,"Zeeshan Haider","SMS Verification Link Sent to HR","Phishing",}
 	};
 	int userCount = 4;
 	int choice = 0;
@@ -115,7 +134,7 @@ void loginPage(const user userData[], int& userCount) {
 	if (isAuthorized)
 	{
 		cout << "Logged in as " << loggeddInRole;
-		if (loggeddInRole == "admin") { adminMenu(); }
+		if (loggeddInRole == "admin") { adminMenu(loggeddInRole); }
 		else if (loggeddInRole == "user") { userMenu(); }
 	}
 	else { cout << "Not Found"; }
@@ -125,11 +144,34 @@ void registerUser()
 {
 
 }
-void adminMenu()
+void adminMenu(string &loggedInRole)
 {
-	printHeader("Wellcome ");
+	string greeting = "Welcome, " + loggedInRole;
+	int choice = 0;
+
+	system("CLS");
+
+	printHeader(greeting);
+	printDataInBox("Report","15");
+
 	cout << "\n1.View All Reports"
 		<< "\n2.User Managmenr"
-		<< "\n3."
+		<< "\n3.logout"
+		<<"\n\nSelect any option: ";
+	cin >> choice;
+
+	switch (choice)
+	{
+		case 1:
+			cout << "\n[U]-Update Status  [D]-Delete Report  [S]-Search Report";
+			break;
+		case 2:break;
+		case 3:break;
+	}
 }
 void userMenu() { cout << " \n hi admin lalal \n"; }
+
+void incidentReport::displayReport()
+{
+	for(int i = 0; i<reportCount)
+}
