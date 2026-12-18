@@ -1,7 +1,7 @@
 /********************************************************************************
 *	Cyber Incident Report Tracking System (v1.0.3)
 *	Console based SOC incident reporting and tracking
-* 
+*
 *	@Syed Hashir Ali Kazmi
 *	Github: https://github.com/syedhashiralikazmi
 *	Linkedin: https://www.linkedin.com/in/syed-hashir-ali-kazmi-74648840a/
@@ -12,8 +12,8 @@
 using namespace std;
 
 struct incidentReport {
-	int trackingID;			
-	string reporterName;	
+	int trackingID;
+	string reporterName;
 	string incidentTitle;
 	string threatCategory;
 	string severity;
@@ -21,46 +21,31 @@ struct incidentReport {
 };
 
 struct user {
-	string userNames;
-	string passwords;
+	string userName;
+	string password;
 	string role;		// admin or user
-	void loginPage(user []);
 };
 
 // Utility Function Prototype/Declaration
-void printHeader(string);
-void printBar(char = '=',int = 44);
+void printHeader(const string&);
+void printBar(const char& = '=', const int& = 44);
+void inputString(const string&, string&);
 
-void inputString(string,string);
+// Menu functions
+void mainMenu();
+void adminMenu();
+void userMenu();
 
+void loginPage(const user[], int&);
+void registerPage();
 int main()
 {
-	user users[16] = {
-				{ "admin@123", "admin123#","admin"},
-				{ "Ali", "0001","admin"},
-				{ "Zeeshan Haider","0002","admin"},
-				{ "Ahmed Raza", "0002","admin"},
-	};
-	int choice = 0;
-
-	printHeader("Cyber Incident Report System");
-	cout<< "\n1.Login"
-		<< "\n2.Register"
-		<< "\n\nSelect any option: ";
-	cin>>choice;
-
-	switch (choice)
-	{
-	case 1:user::loginPage(users);break;
-	case 2:break;
-	case 3:break;
-	}
-
+	mainMenu();
+	return 0;
 }
 
 //	Utility Function
-
-void printBar(char ch, int lengthOfBorder)
+void printBar(const char& ch, const int& lengthOfBorder)
 {
 	cout << endl;
 	for (int i = 0; i < lengthOfBorder; i++)
@@ -68,45 +53,83 @@ void printBar(char ch, int lengthOfBorder)
 		cout << ch;
 	}
 }
-void printHeader(string title)
+void printHeader(const string& title)
 {
 	printBar();
 	cout << "\n\t" << title;
 	printBar();
 }
-void inputString(string& outputText, string& inputText)
+void inputString(const string& outputText, string& inputText)
 {
 	cout << outputText;
 	getline(cin >> ws, inputText);
 }
 
+//	------------ Menu Functions ------------
+void mainMenu()
+{
+	const int MAX_USERS = 16;
+	user users[MAX_USERS] = {
+				{ "admin@123", "admin123#","admin"},
+				{ "Ali", "0001","user"},
+				{ "Zeeshan Haider","0002","user"},
+				{ "Ahmed Raza", "0002","user"}
+	};
+	int userCount = 4;
+	int choice = 0;
+
+	printHeader("Cyber Incident Report System");
+	cout << "\n1.Login"
+		<< "\n2.Register"
+		<< "\n\nSelect any option: ";
+	cin >> choice;
+
+	switch (choice)
+	{
+	case 1:loginPage(users, userCount);break;
+	case 2:break;
+	case 3:break;
+	}
+}
 // Login Function
-void user::loginPage(user userData[]) {
+void loginPage(const user userData[], int& userCount) {
 
 	string inputUsername;
 	string inputPassword;
+	string loggeddInRole;
 	bool isAuthorized = false;
 
 	printHeader("Login");
-	inputString("User name: ", inputUsername);
+	inputString("\nUsername: ", inputUsername);
 	inputString("Password: ", inputPassword);
 
-	
-	//for (int i = 0; i < 16; i++) {
-	//	if (users[i].userNames == inputUsername && users[i].passwords == inputPassword)
-	//	{
-	//		isAuthorized = true;
+	for (int i = 0; i < userCount; i++)
+	{
+		if ((userData[i].userName == inputUsername) && (userData[i].password == inputPassword))
+		{
+			isAuthorized = true;
+			loggeddInRole = userData[i].role;
+			break;
+		}
+	}
+	if (isAuthorized)
+	{
+		cout << "Logged in as " << loggeddInRole;
+		if (loggeddInRole == "admin") { adminMenu(); }
+		else if (loggeddInRole == "user") { userMenu(); }
+	}
+	else { cout << "Not Found"; }
 
-	//		break;
-	//	}
-	//	else {
-	//		cout << "Invalid username or password!";
-	//	}
-	//}
-
-	//if (isAuthorized)
-	//{
-	//	//adminMenu();
-	//	cout << "Login..";
-	//}
 }
+void registerUser()
+{
+
+}
+void adminMenu()
+{
+	printHeader("Wellcome ");
+	cout << "\n1.View All Reports"
+		<< "\n2.User Managmenr"
+		<< "\n3."
+}
+void userMenu() { cout << " \n hi admin lalal \n"; }
