@@ -6,8 +6,8 @@
 *	Github: https://github.com/syedhashiralikazmi
 *	Linkedin: https://www.linkedin.com/in/syed-hashir-ali-kazmi-74648840a/
 ********************************************************************************/
-
 #include <iostream>
+#include<iomanip>
 #include <string>
 using namespace std;
 
@@ -23,29 +23,58 @@ struct incidentReport {
 };
 
 struct user {
+	int userID;
 	string userName;
 	string password;
 	string role;		// admin or user
+
+	void displayUserList();
+	void inputNewUserData();
 };
 
 // Utility Function (Prototype/Declaration)
 void printHeader(const string&, const char& = '=', const int& = 44);
 void printBar(const char& = '=', const int& = 44);
 void printDataInBox(const string&, const string&);
-void inputString(const string&, string&);			
-string stringTruncation(string&);					// This will take title of incident and truncate it to show on screen properly so it will not create more messy output
+void inputString(const string&, string&);
+void stringTruncation(const incidentReport[], const int&);					// This will take title of incident and truncate it to show on screen properly so it will not create more messy output
+
+// DBMF Declaration 
+void deleteDataFromArray(bool, int);
 
 // Menu functions
 void mainMenu();
-void adminMenu(string&);
+void adminMenu(const string&);
 void userMenu();
 
 void loginPage();
 void registerPage();
 
+// Data Base 
+const int MAX_USERS = 35;
+const int MAX_REPORT_SIZE = 35;
+user users[MAX_USERS] = {
+			{ 0,"0", "0","admin"},
+			{ 1,"Ali", "0001","user"},
+			{ 2,"Zeeshan Haider","0002","user"},
+			{ 3,"Sam Altman", "0003","user"}
+};
+
+incidentReport i_reportData[MAX_REPORT_SIZE] = {
+	//	ID |reporterName | reportTitle |	threatCategory |  severity 
+		{0,"Alberto","Unapproved Admin Login From New IP","Unauthorized Access","High"},
+		{1,"Zeeshan Haider","SMS Verification Link Sent to HR","Phishing","Medium"},
+		{2,"Abbas Ali Askari","Spyware Extension Found in Browser","Phishing","Medium"},
+		{3,"Jensuan Huang","Third-Party Supply Chain Leak & Ransomware Extortion Claims","Ransomware","Medium"},
+		{4,"Sam Altman","OpenAI Rogue AI Agent Sandbox Escape & Internal Cluster Compromise","Unauthorized Access","Critical"}
+};
+int totalUserCount = 4;
+int totalReportCount = 5;
+
 int main()
 {
-	mainMenu();
+	//mainMenu();
+	adminMenu("admin");
 	return 0;
 }
 
@@ -64,67 +93,27 @@ void printHeader(const string& title, const char& ch, const int& lengthOfBorder)
 	cout << "\n\t\t" << title;
 	printBar(ch, lengthOfBorder);
 }
-void printDataInBox(const string& heading,const string& value)
+void printDataInBox(const string& heading, const string& value)
 {
 	cout << "\n+-----------+"
-		 << "\n|"<<heading<<"  | "
-		 << "\n|"<< value <<"  |"
-		 << "\n+-----------+";
+		<< "\n|" << heading << "  | "
+		<< "\n|" << value << "  |"
+		<< "\n+-----------+";
 }
 void inputString(const string& outputText, string& inputText)
 {
 	cout << outputText;
 	getline(cin >> ws, inputText);
 }
-string stringTruncation(const string& textToTruncate)
+void stringTruncation(const incidentReport reports[], const int& indexNumber)
 {
-	if (textToTruncate.length() <= 35) { return textToTruncate;  }
-	//textToTruncate.erase(35,6);
-	return textToTruncate;
-}
-
-// Data Base 
-const int MAX_USERS = 35;
-const int MAX_REPORT_SIZE = 35;
-user users[MAX_USERS] = {
-			{ "0", "0","admin"},
-			{ "Ali", "0001","user"},
-			{ "Zeeshan Haider","0002","user"},
-			{ "Sam Altman", "0003","user"}
-};
-
-incidentReport i_reportData[MAX_REPORT_SIZE] = {
-	//	ID |reporterName | reportTitle |	threatCategory |  severity 
-		{0,"Alberto","Unapproved Admin Login From New IP","Unauthorized Access","High"},
-		{1,"Zeeshan Haider","SMS Verification Link Sent to HR","Phishing","Medium"},
-		{2,"Abbas Ali Askari","Spyware Extension Found in Browser","Phishing","Medium"},
-		{3,"Jensuan Huang","Third-Party Supply Chain Leak & Ransomware Extortion Claims","Ransomware","Medium"},
-		{4,"Sam Altman","OpenAI Rogue AI Agent Sandbox Escape & Internal Cluster Compromise","Unauthorized Access","Critical"}
-};
-int totalUserCount = 4;
-int totalReportCount = 5;
-
-//	------------ Menu Functions ------------
-void mainMenu()
-{
-	int choice = 0;
-
-	printHeader("Cyber Incident Report System");
-	cout << "\n\t1.Login"
-		 << "\n\t2.Register"
-		 << "\n\t3.Exit"
-		 << "\n\n\tSelect any option: ";
-	cin >> choice;
-
-	switch (choice)
+	if (reports[indexNumber].incidentTitle.length() >= 30)
 	{
-		case 1:loginPage();break;
-		case 2:break;
-		case 3:break;
+		i_reportData[indexNumber].incidentTitle.erase(30) += "...";
 	}
 }
 
-// Login Function
+// --------- Login/Registration Function ------
 void loginPage() {
 	string inputUsername;
 	string inputPassword;
@@ -134,8 +123,8 @@ void loginPage() {
 
 	system("CLS");
 
-	printHeader("Login",'=', 25);
-		
+	printHeader("Login", '=', 25);
+
 	inputString("\n\tUsername: ", inputUsername);
 	inputString("\tPassword: ", inputPassword);
 
@@ -147,7 +136,7 @@ void loginPage() {
 			loggeddInRole = users[i].role;
 			break;
 		}
-	}		
+	}
 
 	if (isAuthorized)
 	{
@@ -162,60 +151,142 @@ void registerPage()
 {
 
 }
-void adminMenu(string &loggedInRole)
+
+//	------------ Menu Functions ------------
+void mainMenu()
+{
+	int choice = 0;
+
+	printHeader("Cyber Incident Report System");
+	cout << "\n\t1.Login"
+		<< "\n\t2.Register"
+		<< "\n\t3.Exit"
+		<< "\n\n\tSelect any option: ";
+	cin >> choice;
+
+	switch (choice)
+	{
+	case 1:loginPage();break;
+	case 2:break;
+	case 3:break;
+	}
+}
+
+void adminMenu(const string& loggedInRole)
 {
 	string greeting = "Welcome, " + loggedInRole;
 	int choice = 0;
+	int selectUserID = 0;
+	int userEditChoice = 0;
 	char editChoice = '0';
 
-	system("CLS");
+	while (true) {
+		system("CLS");
+		printHeader(greeting);
+		//printDataInBox("Report","15");
+		cout << "\n1.View All Reports"
+			<< "\n2.User Managment"
+			<< "\n3.logout"
+			<< "\n\nSelect any option: ";
+		cin >> choice;
 
-	printHeader(greeting);
-	printDataInBox("Report","15");
-
-	cout << "\n1.View All Reports"
-		 << "\n2.User Managmenr"
-		 << "\n3.logout"
-		 <<"\n\nSelect any option: ";
-	cin >> choice;
-	incidentReport ir;
-	switch (choice)
-	{
-		// Case 1: ListView of Incident Report and Edit Report Functionality
+		switch (choice)
+		{
+			// Case 1: ListView of Incident Report and Edit Report Functionality
 		case 1:
-			ir.displayReport();
-
+			system("CLS");
+			printHeader("Incident Report List");
+			cout << "\n+----+--------------------+------------------------------+--------------------------------------------+\n";
+			cout << "| "<<left<<setw(2) << "ID" << " | "<< setw(18) << "Reporter Name" << " | "<< setw(28) << "Incident Title" << " | "<< setw(19) << "Threat Category" << " | "<< setw(8) << "Severity" << " |";
+			cout << "\n+----+--------------------+------------------------------+--------------------------------------------+";
+			for (int i = 0; i < totalReportCount; i++)
+			{
+				stringTruncation(i_reportData, i);
+				i_reportData[i].displayReport();
+			}
 			printBar();
-			cout << "\n\tSelect any option \n\t[U]-Update Status  [D]-Delete Report  [S]-Search Report\n\tEnter your choice (e.g: D,U,S): ";
+			cout << "\n\tSelect any option \n\t[U]-Update Status  [D]-Delete Report  [S]-Search Report [E]-Back to Menu\n\tEnter your choice (e.g: D,U,S): ";
 			cin >> editChoice;
 
 			switch (toupper(editChoice))
 			{
 			case 'U':cout << "Delete";break;
-			case 'D':cout << "Delete";break;
+			case 'D':deleteDataFromArray(false, 3);break;
 			case 'S':cout << "Search";break;
+			case 'E':adminMenu("admin");break;
 			}
 			break;
-		case 2:break;
-		case 3:break;
+		case 2:
+			for (int i = 0; i < totalUserCount; i++)
+			{
+				users[i].displayUserList();
+			}
+			cout << "\n\tEnter any user id to edit: ";
+			cin >> selectUserID;
+
+			cout << "\nSelected User ID: " << selectUserID << " User Name: " << users[selectUserID].userName;
+			cout << "\n1.Delete User"
+				<< "\n2.Change Password";
+			cin >> userEditChoice;
+
+			switch (userEditChoice)
+			{
+			case 1:deleteDataFromArray(true, selectUserID);break;
+			case 2:break;
+			case 3:break;
+			}
+			break;
+		case 3:loginPage();break;
+		}
 	}
 }
 void userMenu() { cout << " \n hi admin lalal \n"; }
 
+void user::displayUserList()
+{
+	cout << "\n" << userName
+		<< "\t" << password
+		<< "\t" << role;
+}
 void incidentReport::displayReport()
 {
-	system("CLS");
-	
-	printHeader("Incident Report List");
-	cout << "\n\tID\tReporte Name\tIncident Title\tThreat Category\tSeverity";
-	
-
-	for (int i = 0; i < totalReportCount; i++)
+	cout << "\n" << setw(4) << trackingID
+		<< "   " << setw(4) << reporterName
+		<< "\t\t" << incidentTitle
+		<< "\t\t" << threatCategory
+		<< setw(4) << severity << endl;
+}
+// DBMF - Data Base(Arrays) Managment Functions
+void deleteDataFromArray(bool isRepoterProfile, int indexNumber)
+{
+	if (isRepoterProfile)
 	{
-		cout << "\n\t" << i_reportData[i].trackingID
-			 << "   " << i_reportData[i].reporterName
-			 << "\t\t" << i_reportData[i].incidentTitle
-			 << "\t\t" << i_reportData[i].threatCategory
-			 << "\t\t" << i_reportData[i].severity<<endl;
+		// Removing Index(replacing data with null values)
+		users[indexNumber].password = "";
+		users[indexNumber].role = "";
+		users[indexNumber].userName = "";
+		// Shifting next-index data to upper index ( which we remove)
+		users[indexNumber].password = users[indexNumber + 1].password;
+		users[indexNumber].role = users[indexNumber + 1].role;
+		users[indexNumber].userName = users[indexNumber + 1].userName;
+		totalUserCount--;
 	}
+	else {
+		// Removing Index (replacing data with null values)
+		i_reportData[indexNumber].trackingID = -1;
+		i_reportData[indexNumber].reporterName = "";
+		i_reportData[indexNumber].incidentTitle = "";
+		i_reportData[indexNumber].threatCategory = "";
+		i_reportData[indexNumber].severity = "";
+
+		// Shifting next-index data to upper index ( which we remove)
+		i_reportData[indexNumber].trackingID = i_reportData[indexNumber + 1].trackingID;
+		i_reportData[indexNumber].reporterName = i_reportData[indexNumber + 1].reporterName;
+		i_reportData[indexNumber].incidentTitle = i_reportData[indexNumber + 1].incidentTitle;
+		i_reportData[indexNumber].threatCategory = i_reportData[indexNumber + 1].threatCategory;
+		i_reportData[indexNumber].severity = i_reportData[indexNumber + 1].severity;
+
+		totalReportCount--;
+	}
+
 }
