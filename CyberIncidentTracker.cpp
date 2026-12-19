@@ -19,7 +19,7 @@ struct incidentReport {
 	string severity;		// Low,Medium,High,Critical
 
 	void inputReport();
-	void displayReport();
+	void displayReport(const incidentReport [], const int&);
 };
 
 struct user {
@@ -33,13 +33,14 @@ void printHeader(const string&);
 void printBar(const char& = '=', const int& = 44);
 void printDataInBox(const string&, const string&);
 void inputString(const string&, string&);
+void stringTruncation(string&)	// This will take title of incident and truncate it to show on screen properly so it will not create more messy output
 
 // Menu functions
 void mainMenu();
-void adminMenu(string&);
+void adminMenu(string&,const incidentReport[],int&);
 void userMenu();
 
-void loginPage(const user[], int&);
+void loginPage(const user[],const incidentReport[],int&,int&);
 void registerPage();
 
 int main()
@@ -48,7 +49,7 @@ int main()
 	return 0;
 }
 
-//	Utility Function
+//	Utility Function Implementation
 void printBar(const char& ch, const int& lengthOfBorder)
 {
 	cout << endl;
@@ -79,13 +80,13 @@ void inputString(const string& outputText, string& inputText)
 //	------------ Menu Functions ------------
 void mainMenu()
 {
-	const int MAX_USERS = 16;
+	const int MAX_USERS = 35;
 	const int MAX_REPORT_SIZE= 35;
 	user users[MAX_USERS] = {
 				{ "admin@123", "admin123#","admin"},
 				{ "Ali", "0001","user"},
 				{ "Zeeshan Haider","0002","user"},
-				{ "Ahmed Raza", "0002","user"}
+				{ "Sam Altman", "0003","user"}
 	};
 
 	incidentReport i_reportData[MAX_REPORT_SIZE] = {
@@ -96,24 +97,26 @@ void mainMenu()
 		{3,"Jensuan Huang","Third-Party Supply Chain Leak & Ransomware Extortion Claims","Ransomware","Medium"},
 		{4,"Sam Altman","OpenAI Rogue AI Agent Sandbox Escape & Internal Cluster Compromise","Unauthorized Access","Critical"}
 	};
-	int userCount = 4;
+	int totalUserCount = 4;
+	int totalReportCount = 5;
 	int choice = 0;
 
 	printHeader("Cyber Incident Report System");
 	cout << "\n1.Login"
 		<< "\n2.Register"
+		<<"\n3. Exit"
 		<< "\n\nSelect any option: ";
 	cin >> choice;
 
 	switch (choice)
 	{
-	case 1:loginPage(users, userCount);break;
-	case 2:break;
-	case 3:break;
+		case 1:loginPage(users,i_reportData,totalUserCount,totalReportCount);break;
+		case 2:break;
+		case 3:break;
 	}
 }
 // Login Function
-void loginPage(const user userData[], int& userCount) {
+void loginPage(const user userData[],const incidentReport incidentReports[], int& totalUserCount, int& totalReportCount) {
 
 	string inputUsername;
 	string inputPassword;
@@ -124,7 +127,7 @@ void loginPage(const user userData[], int& userCount) {
 	inputString("\nUsername: ", inputUsername);
 	inputString("Password: ", inputPassword);
 
-	for (int i = 0; i < userCount; i++)
+	for (int i = 0; i < totalUserCount; i++)
 	{
 		if ((userData[i].userName == inputUsername) && (userData[i].password == inputPassword))
 		{
@@ -136,17 +139,17 @@ void loginPage(const user userData[], int& userCount) {
 	if (isAuthorized)
 	{
 		cout << "Logged in as " << loggeddInRole;
-		if (loggeddInRole == "admin") { adminMenu(loggeddInRole); }
+		if (loggeddInRole == "admin") { adminMenu(loggeddInRole,incidentReports,totalReportCount); }
 		else if (loggeddInRole == "user") { userMenu(); }
 	}
 	else { cout << "Not Found"; }
 
 }
-void registerUser()
+void registerPage()
 {
 
 }
-void adminMenu(string &loggedInRole)
+void adminMenu(string &loggedInRole,const incidentReport incidentReports[],int& totalReportCount)
 {
 	string greeting = "Welcome, " + loggedInRole;
 	int choice = 0;
@@ -161,10 +164,11 @@ void adminMenu(string &loggedInRole)
 		<< "\n3.logout"
 		<<"\n\nSelect any option: ";
 	cin >> choice;
-
+	incidentReport ir;
 	switch (choice)
 	{
 		case 1:
+			ir.displayReport(incidentReports,totalReportCount);
 			cout << "\n[U]-Update Status  [D]-Delete Report  [S]-Search Report";
 			break;
 		case 2:break;
@@ -173,10 +177,15 @@ void adminMenu(string &loggedInRole)
 }
 void userMenu() { cout << " \n hi admin lalal \n"; }
 
-void incidentReport::displayReport()
+void incidentReport::displayReport(const incidentReport incidendReports[], const int& reportCount)
 {
+	cout << "\tID\tReporte Name\tThreat Category\tSeverity";
 	for (int i = 0; i < reportCount; i++)
 	{
-
+		cout << "\n\t" << incidendReports[i].trackingID;
+		cout << "\t" << incidendReports[i].reporterName;
+		cout << "\t" << incidendReports[i].incidentTitle;
+		cout << "\t" << incidendReports[i].threatCategory;
+		cout << "\t" << incidendReports[i].severity<<endl;
 	}
 }
