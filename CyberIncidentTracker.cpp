@@ -16,8 +16,7 @@ struct incidentReport {
 	string reporterName;
 	string incidentTitle;
 	string threatCategory;
-	string severity;
-	string detailedDescription;
+	string severity;		// Low,Medium,High,Critical
 
 	void inputReport();
 	void displayReport();
@@ -90,9 +89,12 @@ void mainMenu()
 	};
 
 	incidentReport i_reportData[MAX_REPORT_SIZE] = {
-	//	ID |	reporterName | reportTitle |	threatCategory|  severity | descrption
-		{0,"Alberto","Unapproved Admin Login From New IP","Unauthorized Access","High","Unapproved Admin Login From New IP"},
-		{1,"Zeeshan Haider","SMS Verification Link Sent to HR","Phishing",}
+	//	ID |reporterName | reportTitle |	threatCategory |  severity 
+		{0,"Alberto","Unapproved Admin Login From New IP","Unauthorized Access","High"},
+		{1,"Zeeshan Haider","SMS Verification Link Sent to HR","Phishing","Medium"},
+		{2,"Abbas Ali Askari","Spyware Extension Found in Browser","Phishing","Medium"},
+		{3,"Jensuan Huang","Third-Party Supply Chain Leak & Ransomware Extortion Claims","Ransomware","Medium"},
+		{4,"Sam Altman","OpenAI Rogue AI Agent Sandbox Escape & Internal Cluster Compromise","Unauthorized Access","Critical"}
 	};
 	int userCount = 4;
 	int choice = 0;
@@ -173,5 +175,8 @@ void userMenu() { cout << " \n hi admin lalal \n"; }
 
 void incidentReport::displayReport()
 {
-	for(int i = 0; i<reportCount)
+	for (int i = 0; i < reportCount; i++)
+	{
+
+	}
 }
