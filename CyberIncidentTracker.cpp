@@ -53,6 +53,12 @@ void registerPage();
 void reportManagment();
 void displayAllReport();
 
+string chooseIncidentStatus();
+void updateSingleReportStatus();
+void updateReportStatusInRange();
+
+//void changeReportStatus(int&,const string&);  TODO: DELETE THIS LINE
+
 // Data Base 
 const int MAX_USERS = 35;
 const int MAX_REPORT_SIZE = 35;
@@ -226,6 +232,7 @@ void adminMenu(const string& loggedInRole)
 }
 void userMenu() { cout << " \n hi admin lalal \n"; }
 
+// ------------ Display ListView (users/reports) ------------------
 void user::displayUserList()
 {
 	cout << "\n" << userName
@@ -264,15 +271,20 @@ void displayAllReport() {
 	cout << "\t+----+--------------------+------------------------------+---------------------+----------+----------------+----------------+\n";
 }
 
+
+// Function DSUE - Delete.Search.Update.Exit
 void reportManagment()
 {
-	int firstUserReportIndex, LastUserReportIndex;
 	int userEditChoice = 0;
 	int selectUserID = 0;
 	char editChoice = '0';
+
 	while (true) {
 		system("CLS");
+		//TODO: Delete this output line
 		cout << totalReportCount;
+
+		// Header and listView
 		printHeader("\t\t\t\t\tIncident Report List", 125, '=');
 		displayAllReport();
 		cout << "\n\t\t\t\t[U] Update Status  [D] Delete Report  [S] Search Report  [E] Back to Menu";
@@ -284,60 +296,23 @@ void reportManagment()
 
 		switch (toupper(editChoice))
 		{
-			// [U] Update: This case update status od incident report
+		// [U] Update: This case update status od incident report
 		case 'U':
 			printHeader("\t\t\t\t\tUpdate User Report Status", 125, '=');
 			cout << "\n\tSelect action you want to perform: "
-				<< "\n\n\t1.Update Single User Status"
-				<< "\n\t2.Update User Status From Range (e.g: 3~N)"
-				<< "\n\n\tSelect your option: ";
+				 << "\n\n\t1.Update Single User Status"
+				 << "\n\t2.Update User Status From Range (e.g: 3~N)"
+				 << "\n\n\tSelect your option: ";
 			cin >> userEditChoice;
+
+			// Switch 2 (inner-switch) : This switch is use to perform update status task in 2 diff ways case 1: case 2: is handling these two methods
 			switch (userEditChoice)
 			{
-			case 1:
-				cout << "\tEnter any User-ID to Update status: ";
-				cin >> selectUserID;
-				i_reportData[selectUserID - 1].displayReport(selectUserID);
-				cout << "\n\tChange Status to:\n"
-					<< "\n\t1. In-Progress"
-					<< "\n\t2. Investigating"
-					<< "\n\t3. Solved"
-					<< "\n\n\tSelect any option: ";
-				cin >> userEditChoice;
-
-				switch (userEditChoice)
-				{
-					case 1:i_reportData[selectUserID - 1].incidentStatus = "In-Progress";break;
-					case 2:i_reportData[selectUserID - 1].incidentStatus = "Investigating";break;
-					case 3:i_reportData[selectUserID - 1].incidentStatus = "Solved";break;
-				}
-				break;
-			case 2:
-				cout << "Enter first User-ID : ";
-				cin >> firstUserReportIndex;
-				cout << "Enter last User-ID:";
-				cin >> LastUserReportIndex;
-				if (((firstUserReportIndex - 1) == -1) && ((LastUserReportIndex - 1) != totalReportCount))
-				{
-					cout << "\n\tInvalid Range";
-				}
-				else {
-					for (int i = firstUserReportIndex - 1; i <= LastUserReportIndex - 1; i++)
-					{
-						i_reportData[i].displayReport(i+1);
-					}
-					cout << "\n\tChange Status to:\n"
-						<< "\n\t1. In-Progress"
-						<< "\n\t2. Investigating"
-						<< "\n\t3. Solved"
-						<< "\n\n\tSelect any option: ";
-					cin >> userEditChoice;
-					system("PAUSE");
-				}
-				break;
+				case 1:updateSingleReportStatus();break;
+				case 2:updateReportStatusInRange();break;
 			}
 			break;
-			// [D] Delete user report from list
+		// [D] Delete user report from list
 		case 'D':
 			cout << "\tEnter any User-ID to Delete: ";
 			cin >> selectUserID;
@@ -370,6 +345,13 @@ void reportManagment()
 }
 
 // DBMF - Data Base(Arrays) Managment Functions
+
+/// <summary>
+/// This function is use to delete any index of an array
+/// </summary>
+/// <param name="isRepoterProfile">True: So thats mean its normal user how want to delte his account
+/// False: Its mean an admin is deleting report</param>
+/// <param name="indexNumber"></param>
 void deleteDataFromArray(bool isRepoterProfile, int indexNumber)
 {
 	if (isRepoterProfile)
@@ -393,7 +375,7 @@ void deleteDataFromArray(bool isRepoterProfile, int indexNumber)
 		i_reportData[indexNumber - 1].severity = "";
 		i_reportData[indexNumber - 1].incidentStatus = "";
 
-		// Shifting next-index data to upper index ( which we remove)
+		// Shifting next-index data to upper index (which we removed)
 		for (int i = indexNumber - 1; i < totalReportCount; i++) {
 			i_reportData[i].trackingID = i_reportData[i + 1].trackingID;
 			i_reportData[i].reporterName = i_reportData[i + 1].reporterName;
@@ -406,4 +388,75 @@ void deleteDataFromArray(bool isRepoterProfile, int indexNumber)
 		totalReportCount--;
 	}
 
+}
+
+string chooseIncidentStatus() {
+	int statusOption = 0;
+
+	cout << "\n\tChange Status to:\n"
+		<< "\n\t1. In-Progress"
+		<< "\n\t2. Investigating"
+		<< "\n\t3. Solved"
+		<< "\n\n\tSelect any option: ";
+	cin >> statusOption;
+
+	switch (statusOption)
+	{
+	case 1:return "In-Progress";break;
+	case 2:return "Investigating";break;
+	case 3:return "Solved";break;
+	default:
+		cout << "Invalid option Update Canceled.....";
+		return "";
+	}
+	
+}
+void updateSingleReportStatus()
+{
+	int selectUserID = 0;
+
+	cout << "\tEnter any User-ID to Update status: ";
+	cin >> selectUserID;
+	if (selectUserID < 1 || selectUserID > totalReportCount)
+	{
+		cout << "\n\tInvalid User ID.\n";
+		system("PAUSE");
+		reportManagment();
+	}
+	i_reportData[selectUserID - 1].displayReport(selectUserID);
+	
+	string newStatus = chooseIncidentStatus();
+	if (!newStatus.empty())
+	{
+		i_reportData[selectUserID - 1].incidentStatus = newStatus;
+		cout << "\n\t\tStatus updated successfully!\n";
+	}
+	system("PAUSE");
+}
+void updateReportStatusInRange()
+{
+	int firstUserReportIndex, lastUserReportIndex;
+	string newStatus = chooseIncidentStatus();
+	
+	cout << "Enter first User-ID : ";
+	cin >> firstUserReportIndex;
+	cout << "Enter last User-ID:";
+	cin >> lastUserReportIndex;
+
+	if (firstUserReportIndex < 1 || lastUserReportIndex > totalReportCount || firstUserReportIndex > lastUserReportIndex)
+	{
+		cout << "\n\tInvalid Range";
+		system("PAUSE");
+		reportManagment();
+	}
+	else {
+		for (int i = firstUserReportIndex - 1; i <= lastUserReportIndex - 1; i++)
+		{
+			i_reportData[i].incidentStatus = newStatus;
+			i_reportData[i].displayReport(i + 1);
+
+		}
+		cout << "\n\tGIven lists status updated successfully!\n";
+		system("PAUSE");
+	}
 }
