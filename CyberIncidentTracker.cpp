@@ -16,7 +16,8 @@ struct incidentReport {
 	string reporterName;
 	string incidentTitle;
 	string threatCategory;
-	string severity;		// Low,Medium,High,Critical
+	string severity;						// Low,Medium,High,Critical
+	string incidentStatus;	// In-progress,Investigating,Solved
 
 	void inputReport();
 	void displayReport();
@@ -37,7 +38,7 @@ void printHeader(const string&,const int& = 44, const char& = '=');
 void printBar(const int& = 44, const char& = '=');
 void printDataInBox(const string&, const string&);
 void inputString(const string&, string&);
-void stringTruncation(const incidentReport[], const int&);					// This will take title of incident and truncate it to show on screen properly so it will not create more messy output
+void stringTruncation(const int&);					// This will take title of incident and truncate it to show on screen properly so it will not create more messy output
 
 // DBMF Declaration 
 void deleteDataFromArray(bool, int);
@@ -62,12 +63,12 @@ user users[MAX_USERS] = {
 };
 
 incidentReport i_reportData[MAX_REPORT_SIZE] = {
-	//	ID |reporterName | reportTitle |	threatCategory |  severity 
-		{10010,"Alberto","Unapproved Admin Login From New IP","Unauthorized Access","High"},
-		{10011,"Zeeshan Haider","SMS Verification Link Sent to HR","Phishing","Medium"},
-		{10012,"Abbas Ali Askari","Spyware Extension Found in Browser","Phishing","Medium"},
-		{10013,"Jensuan Huang","Third-Party Supply Chain Leak & Ransomware Extortion Claims","Ransomware","Medium"},
-		{10014,"Sam Altman","OpenAI Rogue AI Agent Sandbox Escape & Internal Cluster Compromise","Unauthorized Access","Critical"}
+	//	ID |reporterName | reportTitle |	threatCategory |  severity |	Status 
+		{10010,"Alberto","Unapproved Admin Login From New IP","Unauthorized Access","High","In-Progress"},
+		{10011,"Zeeshan Haider","SMS Verification Link Sent to HR","Phishing","Medium","In-Progress"},
+		{10012,"Abbas Ali Askari","Spyware Extension Found in Browser","Phishing","Medium","Solved"},
+		{10013,"Jensuan Huang","Third-Party Supply Chain Leak & Ransomware Extortion Claims","Ransomware","Medium","Solved"},
+		{10014,"Sam Altman","OpenAI Rogue AI Agent Sandbox Escape & Internal Cluster Compromise","Unauthorized Access","Critical","Investigating"}
 };
 int totalUserCount = 4;
 int totalReportCount = 5;
@@ -106,11 +107,13 @@ void inputString(const string& outputText, string& inputText)
 	cout << outputText;
 	getline(cin >> ws, inputText);
 }
-void stringTruncation(const incidentReport reports[], const int& indexNumber)
+void stringTruncation(const int& indexNumber)
 {
-	if (reports[indexNumber].incidentTitle.length() >= 25)
+	if (i_reportData[indexNumber].incidentTitle.length() >= 25)
 	{
 		i_reportData[indexNumber].incidentTitle.erase(25) += "...";
+		//i_reportData[indexNumber].reporterName.erase(25) += "...";
+		//i_reportData[indexNumber].threatCategory.erase(25) += "...";
 	}
 }
 
@@ -179,6 +182,7 @@ void adminMenu(const string& loggedInRole)
 	int choice = 0;
 	int selectUserID = 0;
 	int userEditChoice = 0;
+	int firstUserReportIndex, LastUserReportIndex;
 	char editChoice = '0';
 
 	while (true) {
@@ -194,58 +198,113 @@ void adminMenu(const string& loggedInRole)
 		switch (choice)
 		{
 			// Case 1: ListView of Incident Report and Edit Report Functionality
-		case 1:
-			while(true){
-				system("CLS");
+			case 1:
+				while (true) {
+					system("CLS");
+					cout << totalReportCount;
+					printHeader("\t\t\t\t\tIncident Report List", 125, '=');
+					displayAllReport();
+					cout << "\n\t\t\t\t[U] Update Status  [D] Delete Report  [S] Search Report  [E] Back to Menu";
+					printBar(125);
 
-				printHeader("\t\t\t\tIncident Report List",108,'=');
-				displayAllReport();
-				cout << "\n\t\t\t[U] Update Status  [D] Delete Report  [S] Search Report  [E] Back to Menu";
-				printBar(108);
+					// Taking choice from user(admin) to perform edit task like D,S,U,E
+					cout << "\n\tSelect any option:";
+					cin >> editChoice;
 
-				// Taking choice from user(admin) to perform edit task like D,S,U,E
-				cout << "\n\tSelect any option:";
-				cin >> editChoice;
-		
-				switch (toupper(editChoice))
-				{
+					switch (toupper(editChoice))
+					{
+						// [U] Update: This case update status od incident report
 					case 'U':
-						cout << "Delete";break;
-					case 'D':
-						cout << "\tEnter any User-ID to Delete: ";
-						cin >> selectUserID;
-						deleteDataFromArray(false, 3);
-						break;
-					case 'S':cout << "Search";break;
-					case 'E':adminMenu("admin");break;
-					default:
-						cout << "\t\tInvalid choice, Kindly select available options (D,U,S,E)\n\t";
-						system("PAUSE");
-						break;
+						printHeader("\t\t\t\t\tUpdate User Report Status", 125, '=');
+						cout << "\n\tSelect action you want to perform: "
+							<< "\n\n\t1.Update Single User Status"
+							<< "\n\t2.Update User Status From Range (e.g: 3~N)"
+							<< "\n\n\tSelect your option: ";
+						cin >> userEditChoice;
+						switch (userEditChoice)
+						{
+							case 1:
+								cout << "\tEnter any User-ID to Update status: ";
+								cin >> selectUserID;
+								i_reportData[selectUserID - 1].displayReport();
+								cout << "\n\tChange Status to:\n"
+									<< "\n\t1. In-Progress"
+									<< "\n\t2. Investigating"
+									<< "\n\t3. Solved"
+									<< "\n\n\tSelect any option: ";
+								cin >> userEditChoice;
+
+								switch (userEditChoice)
+								{
+									case 1:i_reportData[selectUserID - 1].incidentStatus = "In-Progress";break;
+									case 2:i_reportData[selectUserID - 1].incidentStatus = "Investigating";break;
+									case 3:i_reportData[selectUserID - 1].incidentStatus = "Solved";break;
+								}
+								break;
+							case 2:
+								cout << "Enter first User-ID : ";
+								cin >> firstUserReportIndex;
+								cout << "Enter last User-ID:";
+								cin >> LastUserReportIndex;
+								if (((firstUserReportIndex - 1) == -1) && ((LastUserReportIndex - 1) != totalReportCount))
+								{
+									cout << "\n\tInvalid Range";
+								}
+								else {
+									cout << "\n\t PAss";
+								}
+								break;
+						}
+							// [D] Delete user report from list
+						case 'D':
+							cout << "\tEnter any User-ID to Delete: ";
+							cin >> selectUserID;
+
+							cout << "\n\t\t\t\tAre you sure?\n\t\tYou want to delete IncidentReport-ID \'" << selectUserID << "\' \n\t\t\tYes or No [y/N] : ";
+							cin >> editChoice;
+
+							if (tolower(editChoice) == 'y') { deleteDataFromArray(false, selectUserID); }
+							else if (tolower(editChoice) == 'n') { break; }
+
+							break;
+							// [S] Search Report with differnt filters (By status, By tracking-ID)
+						case 'S':
+
+							break;
+
+							// [E]  Exit to previous menu
+						case 'E':adminMenu("admin");break;
+
+							// [Default] if there is wrong input 
+						default:
+							cout << "\t\tInvalid choice, Kindly select available options (D,U,S,E)\n\t";
+							system("PAUSE");
+							break;
+						
+					}
+					break;
+			case 2:
+				for (int i = 0; i < totalUserCount; i++)
+				{
+					users[i].displayUserList();
 				}
-			}
-			break;
-		case 2:
-			for (int i = 0; i < totalUserCount; i++)
-			{
-				users[i].displayUserList();
-			}
-			cout << "\n\tEnter any user id to edit: ";
-			cin >> selectUserID;
+				cout << "\n\tEnter any user id to edit: ";
+				cin >> selectUserID;
 
-			cout << "\nSelected User ID: " << selectUserID << " User Name: " << users[selectUserID].userName;
-			cout << "\n1.Delete User"
-				<< "\n2.Change Password";
-			cin >> userEditChoice;
+				cout << "\nSelected User ID: " << selectUserID << " User Name: " << users[selectUserID].userName;
+				cout << "\n1.Delete User"
+					<< "\n2.Change Password";
+				cin >> userEditChoice;
 
-			switch (userEditChoice)
-			{
-			case 1:deleteDataFromArray(true, selectUserID);break;
-			case 2:break;
-			case 3:break;
+				switch (userEditChoice)
+				{
+				case 1:deleteDataFromArray(true, selectUserID);break;
+				case 2:break;
+				case 3:break;
+				}
+				break;
+			case 3:loginPage();break;
 			}
-			break;
-		case 3:loginPage();break;
 		}
 	}
 }
@@ -257,35 +316,42 @@ void user::displayUserList()
 		<< "\t" << password
 		<< "\t" << role;
 }
-
 void incidentReport::displayReport()
 {
+	cout << "\n\t+----+--------------------+------------------------------+---------------------+----------+----------------+----------------+\n";
+	cout << "\t| " << left << setw(2) << "ID" << " | " << setw(18) << "Reporter Name" << " | " << setw(28) << "Incident Title" << " | " << setw(19) << "Threat Category" << " | " << setw(8) << "Severity" << " | " << setw(14) << "Tracking ID" << " | " << setw(14) << "Status" << " |\n";
+	cout << "\t+----+--------------------+------------------------------+---------------------+----------+----------------+----------------+\n";
 	cout << "\t| " << left << setw(2) <<1
 		<< " | " << setw(18) << reporterName
 		<< " | " << setw(28) << incidentTitle
 		<< " | " << setw(19) << threatCategory
 		<< " | " << setw(8) << severity
-		<< " | " << setw(14) <<trackingID << " |\n";
-	cout << "\t+----+--------------------+------------------------------+---------------------+----------+----------------+\n";
+		<< " | " << setw(14) <<trackingID 
+		<< " | " << setw(14) <<incidentStatus << " |\n";
+	cout << "\t+----+--------------------+------------------------------+---------------------+----------+----------------+----------------+\n";
 } 
 void displayAllReport() {
-	cout << "\n\t+----+--------------------+------------------------------+---------------------+----------+----------------+\n";
-	cout << "\t| " << left << setw(2) << "ID" << " | " << setw(18) << "Reporter Name" << " | " << setw(28) << "Incident Title" << " | " << setw(19) << "Threat Category" << " | " << setw(8) << "Severity" << " | " << setw(14) << "Tracking ID" << " |\n";
-	cout << "\t+----+--------------------+------------------------------+---------------------+----------+----------------+\n";
+	cout << "\n\t+----+--------------------+------------------------------+---------------------+----------+----------------+----------------+\n";
+	cout << "\t| " << left << setw(2) << "ID" << " | " << setw(18) << "Reporter Name" << " | " << setw(28) << "Incident Title" << " | " << setw(19) << "Threat Category" << " | " << setw(8) << "Severity" << " | " << setw(14) << "Tracking ID" <<" | " << setw(14) << "Status" << " |\n";
+	cout << "\t+----+--------------------+------------------------------+---------------------+----------+----------------+----------------+\n";
 	for (int i = 0; i < totalReportCount; i++)
 	{
-		stringTruncation(i_reportData, i);
+		stringTruncation(i);
 		cout << "\t| " << left << setw(2) << i + 1
 			<< " | " << setw(18) << i_reportData[i].reporterName
 			<< " | " << setw(28) << i_reportData[i].incidentTitle
 			<< " | " << setw(19) << i_reportData[i].threatCategory
 			<< " | " << setw(8) << i_reportData[i].severity
-			<< " | " << setw(14) << i_reportData[i].trackingID << " |\n";
+			<< " | " << setw(14) << i_reportData[i].trackingID
+			<< " | " << setw(14) << i_reportData[i].incidentStatus << " |\n";
 	}
-	cout << "\t+----+--------------------+------------------------------+---------------------+----------+----------------+\n";
+	cout << "\t+----+--------------------+------------------------------+---------------------+----------+----------------+----------------+\n";
 }
 
+void reportManagment()
+{
 
+}
 // DBMF - Data Base(Arrays) Managment Functions
 void deleteDataFromArray(bool isRepoterProfile, int indexNumber)
 {
@@ -308,6 +374,7 @@ void deleteDataFromArray(bool isRepoterProfile, int indexNumber)
 		i_reportData[indexNumber - 1].incidentTitle = "";
 		i_reportData[indexNumber - 1].threatCategory = "";
 		i_reportData[indexNumber - 1].severity = "";
+		i_reportData[indexNumber - 1].incidentStatus = "";
 
 		// Shifting next-index data to upper index ( which we remove)
 		for (int i = indexNumber - 1; i < totalReportCount; i++) {
@@ -316,6 +383,8 @@ void deleteDataFromArray(bool isRepoterProfile, int indexNumber)
 			i_reportData[i].incidentTitle = i_reportData[i + 1].incidentTitle;
 			i_reportData[i].threatCategory = i_reportData[i + 1].threatCategory;
 			i_reportData[i].severity = i_reportData[i + 1].severity;
+			i_reportData[i].incidentStatus = i_reportData[i + 1].incidentStatus;
+
 		}
 		totalReportCount--;
 	}
