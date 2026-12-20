@@ -31,7 +31,7 @@ struct user {
 	string password;
 	string role;		// s-admin/admin or user
 
-	void displayUserList();
+	void displayUserList(int);
 	void inputNewUserData();
 };
 
@@ -41,7 +41,7 @@ void printHeader(const string&,const int& = 44, const char& = '=');
 void printBar(const int& = 44, const char& = '=');
 void printDataInBox(const string&, const string&);
 void inputString(const string&, string&);
-void stringTruncation(const int&);				
+string truncateText(string, size_t );
 
 // Database Management Functions
 void deleteDataFromArray(bool, int);		
@@ -53,8 +53,8 @@ void searchByTrackingID();
 void mainMenu();
 void adminMenu(const string&);
 void userMenu();
-void loginPage();
-void registerPage();
+void loginMenu();
+void registerMenu();
 void reportManagment();
 void userManagment();
 void displayAllReport();
@@ -88,8 +88,7 @@ string currentLoggedInUser = "";
 // ================= MAIN ===================
 int main()
 {
-	//mainMenu();
-	adminMenu("admin");
+	mainMenu();
 	return 0;
 }
 
@@ -120,23 +119,17 @@ void inputString(const string& outputText, string& inputText)
 	cout << outputText;
 	getline(cin >> ws, inputText);
 }
-void stringTruncation(const int& indexNumber)
+string truncateText(string text, size_t maxLength)
 {
-	if (i_reportData[indexNumber].incidentTitle.length() >= 25)
+	if (text.length() > maxLength)
 	{
-		i_reportData[indexNumber].incidentTitle.erase(25) += "...";
+		return text.substr(0, maxLength - 3) + "...";
 	}
-	if (i_reportData[indexNumber].reporterName.length() >= 15) {
-		i_reportData[indexNumber].reporterName.erase(15) += "...";
-	}
-	if (i_reportData[indexNumber].threatCategory.length() >= 20)
-	{
-		i_reportData[indexNumber].threatCategory.erase(20);
-	}
+	return text;
 }
 
 //  ================== Login & Registration =======================
-void loginPage() {
+void loginMenu() {
 	string inputUsername;
 	string inputPassword;
 	string loggeddInRole;
@@ -158,6 +151,7 @@ void loginPage() {
 			{
 				isAuthorized = true;
 				loggeddInRole = users[i].role;
+				currentLoggedInUser = users[i].userName;
 				break;
 			}
 		}
@@ -181,7 +175,7 @@ void loginPage() {
 	system("PAUSE");
 
 }
-void registerPage()
+void registerMenu()
 {
 	if (totalUserCount >= MAX_USERS)
 	{
@@ -200,7 +194,7 @@ void registerPage()
 	system("PAUSE");
 }
 
-//	------------ Menu Functions ------------
+// ========================== MENUS ==============================
 void mainMenu()
 {
 	int choice = 0;
@@ -214,9 +208,9 @@ void mainMenu()
 
 	switch (choice)
 	{
-	case 1:loginPage();break;
-	case 2:break;
-	case 3:break;
+	case 1:loginMenu();break;
+	case 2:registerMenu();break;
+	case 3:cout << "\n\tExiting system.\n";return;
 	default:
 		cout << "\n\tInvalid option! Choose 1-3.\n\t";
 		system("PAUSE");
@@ -225,7 +219,7 @@ void mainMenu()
 
 void adminMenu(const string& loggedInRole)
 {
-	string greeting = "Welcome, " + loggedInRole;
+	string greeting = "Welcome, " + currentLoggedInUser + "("+loggedInRole+")";
 	int choice = 0;
 	int selectUserID = 0;
 	int userEditChoice = 0;
@@ -247,26 +241,70 @@ void adminMenu(const string& loggedInRole)
 			// Case 1: ListView of Incident Report and Edit Report Functionality
 			case 1:reportManagment();break;
 			case 2:userManagment();break;
-			case 3:loginPage();break;
+			case 3:currentLoggedInUser = "";return;
+			default:
+				cout << "\n\tInvalid choice! Please select 1-3.\n\t";
+				system("PAUSE");
 		}
 	}
 }
-void userMenu() { cout << " \n hi admin lalal \n"; }
+void userMenu() {
+	int choice = 0;
+	while (true)
+	{
+		system("CLS");
+		printHeader("User Portal - " + currentLoggedInUser);
+		cout << "\n\t1. Submit New Incident Report"
+			<< "\n\t2. Search Report by Tracking ID"
+			<< "\n\t3. Logout"
+		    << "\n\n\tSelect any option: ";
+		cin>>choice;
 
-// ------------ Display ListView (users/reports) ------------------
-void user::displayUserList()
+		switch (choice)
+		{
+		case 1:
+			if (totalReportCount < MAX_REPORT_SIZE)
+			{
+				system("CLS");
+				printHeader("Submit New Incident Report");
+				i_reportData[totalReportCount].inputReport();
+				i_reportData[totalReportCount].reporterName = currentLoggedInUser;
+				cout << "\n\tReport Submitted! Your Tracking ID is: " << i_reportData[totalReportCount].trackingID << "\n\t";
+				totalReportCount++;
+			}
+			else
+			{
+				cout << "\n\t[Error] Report storage is full!\n\t";
+			}
+			system("PAUSE");
+			break;
+		case 2:
+			searchByTrackingID();
+			break;
+		case 3:
+			currentLoggedInUser = "";
+			return;
+		default:
+			cout << "\n\tInvalid choice!\n\t";
+			system("PAUSE");
+		}
+	}
+}
+
+// ======================== DISPLAY LIST VIEWS (User/Reports) ====================
+void user::displayUserList(int indexNumber)
 {
 	
 	cout << "\n\t+----+--------------------+--------------------+--------------+\n";
-	cout << "\t| "<< " | " << left << setw(18) << "User Name"
+	cout << "\t| " << left << setw(2) << "ID"
+		<< " | " << left << setw(18) << "User Name"
 		<< " | " << left << setw(18) << "Passwords"
-		<< " | " << left << setw(12) << "Role"<< " |\n";
+		<< " | " << left << setw(12) << "Role" << " |\n";
 	cout << "\t+----+--------------------+--------------------+--------------+\n";
-
-	cout << "\t| " << " | " << left << setw(18) << userName
-		<< " | " << left << setw(18) <<password
-		<< " | " << left << setw(12) <<role << " |\n";
-
+	cout << "\t| " << left << setw(2) << indexNumber
+		<< " | " << left << setw(18) << truncateText(userName, 18)
+		<< " | " << left << setw(18) << password
+		<< " | " << left << setw(12) << role << " |\n";
 	cout << "\t+----+--------------------+--------------------+--------------+\n";
 
 }
@@ -276,29 +314,28 @@ void displayAllUserList()
 	cout << "\t| " << left << setw(2) << "ID"
 		<< " | " << left << setw(18) << "User Name"
 		<< " | " << left << setw(18) << "Passwords"
-		<< " | " << left << setw(12) << "Role"<< " |\n";
+		<< " | " << left << setw(12) << "Role" << " |\n";
 	cout << "\t+----+--------------------+--------------------+--------------+\n";
-	
+
 	for (int i = 0; i < totalUserCount; i++)
 	{
 		cout << "\t| " << left << setw(2) << (i + 1)
-			<< " | " << left << setw(18) << users[i].userName
+			<< " | " << left << setw(18) << truncateText(users[i].userName, 18)
 			<< " | " << left << setw(18) << users[i].password
-			<< " | " << left << setw(12) << users[i].role<< " |\n";
+			<< " | " << left << setw(12) << users[i].role << " |\n";
 	}
 	cout << "\t+----+--------------------+--------------------+--------------+\n";
 
 }
-
 void incidentReport::displayReport(const int& indexNumber)
 {
 	cout << "\n\t+----+--------------------+------------------------------+---------------------+----------+----------------+----------------+\n";
 	cout << "\t| " << left << setw(2) << "ID" << " | " << setw(18) << "Reporter Name" << " | " << setw(28) << "Incident Title" << " | " << setw(19) << "Threat Category" << " | " << setw(8) << "Severity" << " | " << setw(14) << "Tracking ID" << " | " << setw(14) << "Status" << " |\n";
 	cout << "\t+----+--------------------+------------------------------+---------------------+----------+----------------+----------------+\n";
 	cout << "\t| " << left << setw(2) << indexNumber
-		<< " | " << setw(18) << reporterName
-		<< " | " << setw(28) << incidentTitle
-		<< " | " << setw(19) << threatCategory
+		<< " | " << setw(18) << truncateText(reporterName, 18)
+		<< " | " << setw(28) << truncateText(incidentTitle, 28)
+		<< " | " << setw(19) << truncateText(threatCategory, 19)
 		<< " | " << setw(8) << severityLevel
 		<< " | " << setw(14) << trackingID
 		<< " | " << setw(14) << incidentStatus << " |\n";
@@ -310,26 +347,25 @@ void displayAllReport() {
 	cout << "\t+----+--------------------+------------------------------+---------------------+----------+----------------+----------------+\n";
 	for (int i = 0; i < totalReportCount; i++)
 	{
-		stringTruncation(i);
-		cout << "\t| " << left << setw(2) << i + 1
-			<< " | " << setw(18) << i_reportData[i].reporterName
-			<< " | " << setw(28) << i_reportData[i].incidentTitle
-			<< " | " << setw(19) << i_reportData[i].threatCategory
-			<< " | " << setw(8)  << i_reportData[i].severityLevel
+		cout << "\t| " << left << setw(2) << (i + 1)
+			<< " | " << setw(18) << truncateText(i_reportData[i].reporterName, 18)
+			<< " | " << setw(28) << truncateText(i_reportData[i].incidentTitle, 28)
+			<< " | " << setw(19) << truncateText(i_reportData[i].threatCategory, 19)
+			<< " | " << setw(8) << i_reportData[i].severityLevel
 			<< " | " << setw(14) << i_reportData[i].trackingID
 			<< " | " << setw(14) << i_reportData[i].incidentStatus << " |\n";
 	}
 	cout << "\t+----+--------------------+------------------------------+---------------------+----------+----------------+----------------+\n";
 }
 
-// ------------  Input Function (Report/User) -----------------
+// ====================== INPUT FUNCTION (Report/User) =============================
 void incidentReport::inputReport() {
 	string severity;
 	char severityLevelChoice = 0;
 	
 	inputString("\tEnter reporter name: ", reporterName);
 	inputString("\tEnter incident title name: ", incidentTitle);
-	inputString("\tEnter threat category name like:\n\tPhishing,\n\tUnauthorized access\n\tDDos\n\tRansomware\n\tEnter your : ", threatCategory);
+	inputString("\tEnter threat category (Phishing, Unauthorized Access, DDoS, Ransomware): ", threatCategory);
 	while (true)
 	{
 		cout << "\n\tSelect Severity level:"
@@ -355,12 +391,37 @@ void incidentReport::inputReport() {
 		break;
 	}
 	severityLevel = severity;
-	trackingID = newTrackingID;
-	newTrackingID++;
+	trackingID = newTrackingID++;
 	incidentStatus = "In-Progress";
 }
+void user::inputNewUserData()
+{
+	userID = newUserID++;
+	while (true)
+	{
+		inputString("\n\tEnter Username: ", userName);
+		bool exists = false;
+		for (int i = 0; i < totalUserCount; i++)
+		{
+			if (users[i].userName == userName)
+			{
+				exists = true;
+				break;
+			}
+		}
+		if (exists)
+		{
+			cout << "\t[Error] Username already exists! Try another.\n";
+		}
+		else
+		{
+			break;
+		}
+	}
+	inputString("\tEnter Password: ", password);
+}
 
-// Admin Functions 
+// =========================== ADMIN MANAGMENT ======================================
 void reportManagment()
 {
 	int userEditChoice = 0;
@@ -416,46 +477,85 @@ void reportManagment()
 		case 'S':searchByTrackingID();break;
 		// [A] Add new report to array
 		case 'A':
+			if (totalReportCount >= MAX_REPORT_SIZE)
+			{
+				cout << "\n\t[Error] Report limit reached!\n\t";
+				system("PAUSE");
+				break;
+			}
 			i_reportData[totalReportCount].inputReport();
 			totalReportCount++;
+			cout << "\n\t[Done] New Report Added!\n\t";
+			system("PAUSE");
 			break;
 
 		// [E]  Exit to previous menu
-		case 'E':adminMenu("admin");break;
+		case 'E':return;
 
 		// [Default] if there is wrong input 
 		default:
 			cout << "\t\tInvalid choice, Kindly select available options (D,U,S,E)\n\t";
 			system("PAUSE");
-			reportManagment();
 			break;
 
 		}
-		break;
 	}
 }
 void userManagment()
 {
+	char editChoice;
 	int selectUserID;
-	int userEditChoice;
-	system("CLS");
-	printHeader("\t\tUser Managment", 63, '=');
-	displayAllUserList();
-	cout << "\n\t[U] Update Status  [D] Delete user  [A] Add New User  [E] Back to Menu";
-	cout << "\n\tEnter any user id to edit: ";
-	cin >> selectUserID;
+	char choice = '0';
+	int roleChoice;
 
-	cout << "\n\tSelected User ID: " << selectUserID << " User Name: " << users[selectUserID - 1].userName;
-	cout << "\n\t1.Delete User"
-		 << "\n\t2.Add New User";
-	cin >> userEditChoice;
+	while (true) {
+		system("CLS");
+		printHeader("\t\tUser Managment", 63, '=');
+		displayAllUserList();
+		cout << "\n\t[D] Delete user  [A] Add New User  [E] Back to Menu";
+		printBar(63);
+		cout << "\n\tSelect any option: ";
+		cin >> editChoice;
 
-	switch (userEditChoice)
-	{
-	case 1:
-		deleteDataFromArray(true, selectUserID);break;
-	case 2:break;
-	case 3:break;
+		switch (toupper(editChoice))
+		{
+		case 'D':
+			cout << "\n\tEnter user ID to Delete: ";
+			cin >> selectUserID;
+
+			if (selectUserID < 1 || selectUserID > totalUserCount)
+			{
+				cout << "\n\t[Error] Invalid User ID!\n\t";
+				system("PAUSE");
+				break;
+			}
+			cout << "\n\tDelete user '" << users[selectUserID - 1].userName << "'? [y/N]: ";
+			cin >> choice;
+			if (tolower(choice) == 'y')
+			{
+				deleteDataFromArray(true, selectUserID);
+			}
+			break;
+		case 'A':
+			if (totalUserCount >= MAX_USERS)
+			{
+				cout << "\n\t[Error] Max users reached!\n\t";
+				system("PAUSE");
+				break;
+			}
+			users[totalUserCount].inputNewUserData();
+			cout << "\tSelect Role (1. Admin  2. User): ";
+			cin >> roleChoice;
+			users[totalUserCount].role = (roleChoice == 1) ? "admin" : "user";
+			totalUserCount++;
+			cout << "\n\tUser created successfully!\n\t";
+			system("PAUSE");
+			break;
+		case 'E':return;
+		default:
+			cout << "\n\tInvalid option!\n\t";
+			system("PAUSE");
+		}
 	}
 }
 // DBMF - Data Base(Arrays) Managment Functions
@@ -479,8 +579,7 @@ void deleteDataFromArray(bool isRepoterProfile, int indexNumber)
 			users[indexNumber - 1].userName = users[indexNumber + 1].userName;
 			totalUserCount--;
 		}
-		
-		
+		return;
 	}
 	else {
 		// Removing Index (replacing data with null values)
@@ -502,8 +601,7 @@ void deleteDataFromArray(bool isRepoterProfile, int indexNumber)
 
 		}
 		totalReportCount--;
-		reportManagment();
-
+		return;
 	}
 
 }
