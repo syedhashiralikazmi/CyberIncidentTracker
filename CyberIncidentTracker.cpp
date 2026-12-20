@@ -20,7 +20,7 @@ struct incidentReport {
 	string incidentStatus;	// In-progress,Investigating,Solved
 
 	void inputReport();
-	void displayReport();
+	void displayReport(const int&);
 };
 
 struct user {
@@ -50,6 +50,7 @@ void userMenu();
 
 void loginPage();
 void registerPage();
+void reportManagment();
 void displayAllReport();
 
 // Data Base 
@@ -182,7 +183,7 @@ void adminMenu(const string& loggedInRole)
 	int choice = 0;
 	int selectUserID = 0;
 	int userEditChoice = 0;
-	int firstUserReportIndex, LastUserReportIndex;
+	
 	char editChoice = '0';
 
 	while (true) {
@@ -198,91 +199,7 @@ void adminMenu(const string& loggedInRole)
 		switch (choice)
 		{
 			// Case 1: ListView of Incident Report and Edit Report Functionality
-			case 1:
-				while (true) {
-					system("CLS");
-					cout << totalReportCount;
-					printHeader("\t\t\t\t\tIncident Report List", 125, '=');
-					displayAllReport();
-					cout << "\n\t\t\t\t[U] Update Status  [D] Delete Report  [S] Search Report  [E] Back to Menu";
-					printBar(125);
-
-					// Taking choice from user(admin) to perform edit task like D,S,U,E
-					cout << "\n\tSelect any option:";
-					cin >> editChoice;
-
-					switch (toupper(editChoice))
-					{
-						// [U] Update: This case update status od incident report
-					case 'U':
-						printHeader("\t\t\t\t\tUpdate User Report Status", 125, '=');
-						cout << "\n\tSelect action you want to perform: "
-							<< "\n\n\t1.Update Single User Status"
-							<< "\n\t2.Update User Status From Range (e.g: 3~N)"
-							<< "\n\n\tSelect your option: ";
-						cin >> userEditChoice;
-						switch (userEditChoice)
-						{
-							case 1:
-								cout << "\tEnter any User-ID to Update status: ";
-								cin >> selectUserID;
-								i_reportData[selectUserID - 1].displayReport();
-								cout << "\n\tChange Status to:\n"
-									<< "\n\t1. In-Progress"
-									<< "\n\t2. Investigating"
-									<< "\n\t3. Solved"
-									<< "\n\n\tSelect any option: ";
-								cin >> userEditChoice;
-
-								switch (userEditChoice)
-								{
-									case 1:i_reportData[selectUserID - 1].incidentStatus = "In-Progress";break;
-									case 2:i_reportData[selectUserID - 1].incidentStatus = "Investigating";break;
-									case 3:i_reportData[selectUserID - 1].incidentStatus = "Solved";break;
-								}
-								break;
-							case 2:
-								cout << "Enter first User-ID : ";
-								cin >> firstUserReportIndex;
-								cout << "Enter last User-ID:";
-								cin >> LastUserReportIndex;
-								if (((firstUserReportIndex - 1) == -1) && ((LastUserReportIndex - 1) != totalReportCount))
-								{
-									cout << "\n\tInvalid Range";
-								}
-								else {
-									cout << "\n\t PAss";
-								}
-								break;
-						}
-							// [D] Delete user report from list
-						case 'D':
-							cout << "\tEnter any User-ID to Delete: ";
-							cin >> selectUserID;
-
-							cout << "\n\t\t\t\tAre you sure?\n\t\tYou want to delete IncidentReport-ID \'" << selectUserID << "\' \n\t\t\tYes or No [y/N] : ";
-							cin >> editChoice;
-
-							if (tolower(editChoice) == 'y') { deleteDataFromArray(false, selectUserID); }
-							else if (tolower(editChoice) == 'n') { break; }
-
-							break;
-							// [S] Search Report with differnt filters (By status, By tracking-ID)
-						case 'S':
-
-							break;
-
-							// [E]  Exit to previous menu
-						case 'E':adminMenu("admin");break;
-
-							// [Default] if there is wrong input 
-						default:
-							cout << "\t\tInvalid choice, Kindly select available options (D,U,S,E)\n\t";
-							system("PAUSE");
-							break;
-						
-					}
-					break;
+			case 1:reportManagment();break;
 			case 2:
 				for (int i = 0; i < totalUserCount; i++)
 				{
@@ -298,13 +215,12 @@ void adminMenu(const string& loggedInRole)
 
 				switch (userEditChoice)
 				{
-				case 1:deleteDataFromArray(true, selectUserID);break;
-				case 2:break;
-				case 3:break;
+					case 1:deleteDataFromArray(true, selectUserID);break;
+					case 2:break;
+					case 3:break;
 				}
 				break;
 			case 3:loginPage();break;
-			}
 		}
 	}
 }
@@ -316,12 +232,12 @@ void user::displayUserList()
 		<< "\t" << password
 		<< "\t" << role;
 }
-void incidentReport::displayReport()
+void incidentReport::displayReport(const int& indexNumber)
 {
 	cout << "\n\t+----+--------------------+------------------------------+---------------------+----------+----------------+----------------+\n";
 	cout << "\t| " << left << setw(2) << "ID" << " | " << setw(18) << "Reporter Name" << " | " << setw(28) << "Incident Title" << " | " << setw(19) << "Threat Category" << " | " << setw(8) << "Severity" << " | " << setw(14) << "Tracking ID" << " | " << setw(14) << "Status" << " |\n";
 	cout << "\t+----+--------------------+------------------------------+---------------------+----------+----------------+----------------+\n";
-	cout << "\t| " << left << setw(2) <<1
+	cout << "\t| " << left << setw(2) << indexNumber
 		<< " | " << setw(18) << reporterName
 		<< " | " << setw(28) << incidentTitle
 		<< " | " << setw(19) << threatCategory
@@ -350,8 +266,109 @@ void displayAllReport() {
 
 void reportManagment()
 {
+	int firstUserReportIndex, LastUserReportIndex;
+	int userEditChoice = 0;
+	int selectUserID = 0;
+	char editChoice = '0';
+	while (true) {
+		system("CLS");
+		cout << totalReportCount;
+		printHeader("\t\t\t\t\tIncident Report List", 125, '=');
+		displayAllReport();
+		cout << "\n\t\t\t\t[U] Update Status  [D] Delete Report  [S] Search Report  [E] Back to Menu";
+		printBar(125);
 
+		// Taking choice from user(admin) to perform edit task like D,S,U,E
+		cout << "\n\tSelect any option:";
+		cin >> editChoice;
+
+		switch (toupper(editChoice))
+		{
+			// [U] Update: This case update status od incident report
+		case 'U':
+			printHeader("\t\t\t\t\tUpdate User Report Status", 125, '=');
+			cout << "\n\tSelect action you want to perform: "
+				<< "\n\n\t1.Update Single User Status"
+				<< "\n\t2.Update User Status From Range (e.g: 3~N)"
+				<< "\n\n\tSelect your option: ";
+			cin >> userEditChoice;
+			switch (userEditChoice)
+			{
+			case 1:
+				cout << "\tEnter any User-ID to Update status: ";
+				cin >> selectUserID;
+				i_reportData[selectUserID - 1].displayReport(selectUserID);
+				cout << "\n\tChange Status to:\n"
+					<< "\n\t1. In-Progress"
+					<< "\n\t2. Investigating"
+					<< "\n\t3. Solved"
+					<< "\n\n\tSelect any option: ";
+				cin >> userEditChoice;
+
+				switch (userEditChoice)
+				{
+					case 1:i_reportData[selectUserID - 1].incidentStatus = "In-Progress";break;
+					case 2:i_reportData[selectUserID - 1].incidentStatus = "Investigating";break;
+					case 3:i_reportData[selectUserID - 1].incidentStatus = "Solved";break;
+				}
+				break;
+			case 2:
+				cout << "Enter first User-ID : ";
+				cin >> firstUserReportIndex;
+				cout << "Enter last User-ID:";
+				cin >> LastUserReportIndex;
+				if (((firstUserReportIndex - 1) == -1) && ((LastUserReportIndex - 1) != totalReportCount))
+				{
+					cout << "\n\tInvalid Range";
+				}
+				else {
+					for (int i = firstUserReportIndex - 1; i <= LastUserReportIndex - 1; i++)
+					{
+						i_reportData[i].displayReport(i+1);
+					}
+					cout << "\n\tChange Status to:\n"
+						<< "\n\t1. In-Progress"
+						<< "\n\t2. Investigating"
+						<< "\n\t3. Solved"
+						<< "\n\n\tSelect any option: ";
+					cin >> userEditChoice;
+					system("PAUSE");
+				}
+				break;
+			}
+			break;
+			// [D] Delete user report from list
+		case 'D':
+			cout << "\tEnter any User-ID to Delete: ";
+			cin >> selectUserID;
+
+			cout << "\n\t\t\t\tAre you sure?\n\t\tYou want to delete IncidentReport-ID \'" << selectUserID << "\' \n\t\t\tYes or No [y/N] : ";
+			cin >> editChoice;
+
+			if (tolower(editChoice) == 'y') { deleteDataFromArray(false, selectUserID); }
+			else if (tolower(editChoice) == 'n') { break; }
+
+			break;
+			// [S] Search Report with differnt filters (By status, By tracking-ID)
+		case 'S':
+
+			break;
+
+			// [E]  Exit to previous menu
+		case 'E':adminMenu("admin");break;
+
+			// [Default] if there is wrong input 
+		default:
+			cout << "\t\tInvalid choice, Kindly select available options (D,U,S,E)\n\t";
+			system("PAUSE");
+			reportManagment();
+			break;
+
+		}
+		break;
+	}
 }
+
 // DBMF - Data Base(Arrays) Managment Functions
 void deleteDataFromArray(bool isRepoterProfile, int indexNumber)
 {
