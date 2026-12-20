@@ -11,12 +11,14 @@
 #include <string>
 using namespace std;
 
+
+// ====================== Structs =======================
 struct incidentReport {
 	int trackingID;
 	string reporterName;
 	string incidentTitle;
 	string threatCategory;
-	string severityLevel;						// Low,Medium,High,Critical
+	string severityLevel;	// Low,Medium,High,Critical
 	string incidentStatus;	// In-progress,Investigating,Solved
 
 	void inputReport();
@@ -27,49 +29,46 @@ struct user {
 	int userID;
 	string userName;
 	string password;
-	string role;		// admin or user
+	string role;		// s-admin/admin or user
 
 	void displayUserList();
 	void inputNewUserData();
 };
 
-// Utility Function (Prototype/Declaration)
+// ====================== Prototypes ============================
+// Utility Functions
 void printHeader(const string&,const int& = 44, const char& = '=');
 void printBar(const int& = 44, const char& = '=');
 void printDataInBox(const string&, const string&);
 void inputString(const string&, string&);
-void stringTruncation(const int&);					// This will take title of incident and truncate it to show on screen properly so it will not create more messy output
+void stringTruncation(const int&);				
 
-// DBMF Declaration 
-void deleteDataFromArray(bool, int);		// Delete
-void updateSingleReportStatus();			// Update
+// Database Management Functions
+void deleteDataFromArray(bool, int);		
+void updateSingleReportStatus();			
 void updateReportStatusInRange();			
-void searchByTrackingID();					// Search
+void searchByTrackingID();				
 
-
-// Menu functions
+// Menus
 void mainMenu();
 void adminMenu(const string&);
 void userMenu();
-
 void loginPage();
 void registerPage();
 void reportManagment();
+void userManagment();
 void displayAllReport();
-
 string chooseIncidentStatus();
 
 
-//void changeReportStatus(int&,const string&);  TODO: DELETE THIS LINE
-
-// Data Base 
+// ======================== DATA BASE ================================
 const int MAX_USERS = 35;
 const int MAX_REPORT_SIZE = 35;
 user users[MAX_USERS] = {
-			{ 0,"0", "0","admin"},
-			{ 1,"Ali", "0001","user"},
-			{ 2,"Zeeshan Haider","0002","user"},
-			{ 3,"Sam Altman", "0003","user"}
+			{ 1,"0", "0","s-admin"},
+			{ 2,"Ali", "0001","user"},
+			{ 3,"Zeeshan Haider","0002","user"},
+			{ 4,"Sam Altman", "0003","user"}
 };
 
 incidentReport i_reportData[MAX_REPORT_SIZE] = {
@@ -83,7 +82,10 @@ incidentReport i_reportData[MAX_REPORT_SIZE] = {
 int totalUserCount = 4;
 int totalReportCount = 5;
 int newTrackingID = 10015;
+int newUserID = 5;
+string currentLoggedInUser = "";
 
+// ================= MAIN ===================
 int main()
 {
 	//mainMenu();
@@ -91,7 +93,7 @@ int main()
 	return 0;
 }
 
-//	Utility Function Implementation
+// =============== UTILITY FUNCTION IMPLEMENTATION ================
 void printBar(const int& lengthOfBorder, const char& ch)
 {
 	cout << "\n\t";
@@ -133,7 +135,7 @@ void stringTruncation(const int& indexNumber)
 	}
 }
 
-// --------- Login/Registration Function ------
+//  ================== Login & Registration =======================
 void loginPage() {
 	string inputUsername;
 	string inputPassword;
@@ -141,35 +143,61 @@ void loginPage() {
 	int loginTryCount = 0;
 	bool isAuthorized = false;
 
-	system("CLS");
-
-	printHeader("Login",25, '=');
-
-	inputString("\n\tUsername: ", inputUsername);
-	inputString("\tPassword: ", inputPassword);
-
-	for (int i = 0; i < totalUserCount; i++)
+	while (loginTryCount < 3)
 	{
-		if ((users[i].userName == inputUsername) && (users[i].password == inputPassword))
+		system("CLS");
+
+		printHeader("Login", 25, '=');
+
+		inputString("\n\tUsername: ", inputUsername);
+		inputString("\tPassword: ", inputPassword);
+
+		for (int i = 0; i < totalUserCount; i++)
 		{
-			isAuthorized = true;
-			loggeddInRole = users[i].role;
-			break;
+			if ((users[i].userName == inputUsername) && (users[i].password == inputPassword))
+			{
+				isAuthorized = true;
+				loggeddInRole = users[i].role;
+				break;
+			}
+		}
+
+		if (isAuthorized)
+		{
+			cout << "Logged in as " << loggeddInRole;
+			if (loggeddInRole == "admin" || loggeddInRole == "s-admin") { adminMenu(loggeddInRole); }
+			else if (loggeddInRole == "user") { userMenu(); }
+			return;
+		}
+		else
+		{
+			loginTryCount++;
+			printHeader("Invalid Username or Password!", 35, '-');
+			cout << "\n\tAttempts remaining: " << (3 - loginTryCount) << "\n\t";
+			system("PAUSE");
 		}
 	}
-
-	if (isAuthorized)
-	{
-		cout << "Logged in as " << loggeddInRole;
-		if (loggeddInRole == "admin") { adminMenu(loggeddInRole); }
-		else if (loggeddInRole == "user") { userMenu(); }
-	}
-	else { printHeader("Invalid Username or password...", '-');system("PAUSE");loginPage(); }
+	cout << "\n\tToo many failed attempts. Returning to Main Menu...\n\t";
+	system("PAUSE");
 
 }
 void registerPage()
 {
+	if (totalUserCount >= MAX_USERS)
+	{
+		cout << "\n\t[Error] Maximum user limit reached!\n\t";
+		system("PAUSE");
+		return;
+	}
 
+	system("CLS");
+	printHeader("Register New Account", 35, '=');
+	users[totalUserCount].inputNewUserData();
+	users[totalUserCount].role = "user"; 
+	totalUserCount++;
+
+	cout << "\n\tAccount registered successfully! You can now login.\n\t";
+	system("PAUSE");
 }
 
 //	------------ Menu Functions ------------
@@ -189,6 +217,9 @@ void mainMenu()
 	case 1:loginPage();break;
 	case 2:break;
 	case 3:break;
+	default:
+		cout << "\n\tInvalid option! Choose 1-3.\n\t";
+		system("PAUSE");
 	}
 }
 
@@ -215,26 +246,7 @@ void adminMenu(const string& loggedInRole)
 		{
 			// Case 1: ListView of Incident Report and Edit Report Functionality
 			case 1:reportManagment();break;
-			case 2:
-				for (int i = 0; i < totalUserCount; i++)
-				{
-					users[i].displayUserList();
-				}
-				cout << "\n\tEnter any user id to edit: ";
-				cin >> selectUserID;
-
-				cout << "\nSelected User ID: " << selectUserID << " User Name: " << users[selectUserID].userName;
-				cout << "\n1.Delete User"
-					<< "\n2.Change Password";
-				cin >> userEditChoice;
-
-				switch (userEditChoice)
-				{
-					case 1:deleteDataFromArray(true, selectUserID);break;
-					case 2:break;
-					case 3:break;
-				}
-				break;
+			case 2:userManagment();break;
 			case 3:loginPage();break;
 		}
 	}
@@ -244,10 +256,40 @@ void userMenu() { cout << " \n hi admin lalal \n"; }
 // ------------ Display ListView (users/reports) ------------------
 void user::displayUserList()
 {
-	cout << "\n" << userName
-		<< "\t" << password
-		<< "\t" << role;
+	
+	cout << "\n\t+----+--------------------+--------------------+--------------+\n";
+	cout << "\t| "<< " | " << left << setw(18) << "User Name"
+		<< " | " << left << setw(18) << "Passwords"
+		<< " | " << left << setw(12) << "Role"<< " |\n";
+	cout << "\t+----+--------------------+--------------------+--------------+\n";
+
+	cout << "\t| " << " | " << left << setw(18) << userName
+		<< " | " << left << setw(18) <<password
+		<< " | " << left << setw(12) <<role << " |\n";
+
+	cout << "\t+----+--------------------+--------------------+--------------+\n";
+
 }
+void displayAllUserList()
+{
+	cout << "\n\t+----+--------------------+--------------------+--------------+\n";
+	cout << "\t| " << left << setw(2) << "ID"
+		<< " | " << left << setw(18) << "User Name"
+		<< " | " << left << setw(18) << "Passwords"
+		<< " | " << left << setw(12) << "Role"<< " |\n";
+	cout << "\t+----+--------------------+--------------------+--------------+\n";
+	
+	for (int i = 0; i < totalUserCount; i++)
+	{
+		cout << "\t| " << left << setw(2) << (i + 1)
+			<< " | " << left << setw(18) << users[i].userName
+			<< " | " << left << setw(18) << users[i].password
+			<< " | " << left << setw(12) << users[i].role<< " |\n";
+	}
+	cout << "\t+----+--------------------+--------------------+--------------+\n";
+
+}
+
 void incidentReport::displayReport(const int& indexNumber)
 {
 	cout << "\n\t+----+--------------------+------------------------------+---------------------+----------+----------------+----------------+\n";
@@ -280,7 +322,7 @@ void displayAllReport() {
 	cout << "\t+----+--------------------+------------------------------+---------------------+----------+----------------+----------------+\n";
 }
 
-// ------------  Input Report -----------------
+// ------------  Input Function (Report/User) -----------------
 void incidentReport::inputReport() {
 	string severity;
 	char severityLevelChoice = 0;
@@ -318,7 +360,7 @@ void incidentReport::inputReport() {
 	incidentStatus = "In-Progress";
 }
 
-// Function DSUE - Delete.Search.Update.Exit
+// Admin Functions 
 void reportManagment()
 {
 	int userEditChoice = 0;
@@ -392,21 +434,53 @@ void reportManagment()
 		break;
 	}
 }
+void userManagment()
+{
+	int selectUserID;
+	int userEditChoice;
+	system("CLS");
+	printHeader("\t\tUser Managment", 63, '=');
+	displayAllUserList();
+	cout << "\n\t[U] Update Status  [D] Delete user  [A] Add New User  [E] Back to Menu";
+	cout << "\n\tEnter any user id to edit: ";
+	cin >> selectUserID;
 
+	cout << "\n\tSelected User ID: " << selectUserID << " User Name: " << users[selectUserID - 1].userName;
+	cout << "\n\t1.Delete User"
+		 << "\n\t2.Add New User";
+	cin >> userEditChoice;
+
+	switch (userEditChoice)
+	{
+	case 1:
+		deleteDataFromArray(true, selectUserID);break;
+	case 2:break;
+	case 3:break;
+	}
+}
 // DBMF - Data Base(Arrays) Managment Functions
 void deleteDataFromArray(bool isRepoterProfile, int indexNumber)
 {
 	if (isRepoterProfile)
 	{
-		// Removing Index(replacing data with null values)
-		users[indexNumber - 1].password = "";
-		users[indexNumber - 1].role = "";
-		users[indexNumber - 1].userName = "";
-		// Shifting next-index data to upper index ( which we remove)
-		users[indexNumber - 1].password = users[indexNumber + 1].password;
-		users[indexNumber - 1].role = users[indexNumber + 1].role;
-		users[indexNumber - 1].userName = users[indexNumber + 1].userName;
-		totalUserCount--;
+		if (users[indexNumber - 1 ].role == "s-admin" || indexNumber-1 == 0) {
+			cout << "\n\t[WARNING] Access Denied! Main Admin account cannot be deleted.\n";
+			system("PAUSE");
+			return;
+		}
+		else {
+			// Removing Index(replacing data with null values)
+			users[indexNumber - 1].password = "";
+			users[indexNumber - 1].role = "";
+			users[indexNumber - 1].userName = "";
+			// Shifting next-index data to upper index ( which we remove)
+			users[indexNumber - 1].password = users[indexNumber + 1].password;
+			users[indexNumber - 1].role = users[indexNumber + 1].role;
+			users[indexNumber - 1].userName = users[indexNumber + 1].userName;
+			totalUserCount--;
+		}
+		
+		
 	}
 	else {
 		// Removing Index (replacing data with null values)
