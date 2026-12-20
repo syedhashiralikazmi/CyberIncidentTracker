@@ -16,7 +16,7 @@ struct incidentReport {
 	string reporterName;
 	string incidentTitle;
 	string threatCategory;
-	string severity;						// Low,Medium,High,Critical
+	string severityLevel;						// Low,Medium,High,Critical
 	string incidentStatus;	// In-progress,Investigating,Solved
 
 	void inputReport();
@@ -41,7 +41,11 @@ void inputString(const string&, string&);
 void stringTruncation(const int&);					// This will take title of incident and truncate it to show on screen properly so it will not create more messy output
 
 // DBMF Declaration 
-void deleteDataFromArray(bool, int);
+void deleteDataFromArray(bool, int);		// Delete
+void updateSingleReportStatus();			// Update
+void updateReportStatusInRange();			
+void searchByTrackingID();					// Search
+
 
 // Menu functions
 void mainMenu();
@@ -54,8 +58,7 @@ void reportManagment();
 void displayAllReport();
 
 string chooseIncidentStatus();
-void updateSingleReportStatus();
-void updateReportStatusInRange();
+
 
 //void changeReportStatus(int&,const string&);  TODO: DELETE THIS LINE
 
@@ -79,6 +82,7 @@ incidentReport i_reportData[MAX_REPORT_SIZE] = {
 };
 int totalUserCount = 4;
 int totalReportCount = 5;
+int newTrackingID = 10015;
 
 int main()
 {
@@ -119,8 +123,13 @@ void stringTruncation(const int& indexNumber)
 	if (i_reportData[indexNumber].incidentTitle.length() >= 25)
 	{
 		i_reportData[indexNumber].incidentTitle.erase(25) += "...";
-		//i_reportData[indexNumber].reporterName.erase(25) += "...";
-		//i_reportData[indexNumber].threatCategory.erase(25) += "...";
+	}
+	if (i_reportData[indexNumber].reporterName.length() >= 15) {
+		i_reportData[indexNumber].reporterName.erase(15) += "...";
+	}
+	if (i_reportData[indexNumber].threatCategory.length() >= 20)
+	{
+		i_reportData[indexNumber].threatCategory.erase(20);
 	}
 }
 
@@ -196,10 +205,10 @@ void adminMenu(const string& loggedInRole)
 		system("CLS");
 		printHeader(greeting);
 		//printDataInBox("Report","15");
-		cout << "\n1.View All Reports"
-			<< "\n2.User Managment"
-			<< "\n3.logout"
-			<< "\n\nSelect any option: ";
+		cout << "\n\t1.View All Reports"
+			<< "\n\t2.User Managment"
+			<< "\n\t3.logout"
+			<< "\n\n\tSelect any option: ";
 		cin >> choice;
 
 		switch (choice)
@@ -248,9 +257,9 @@ void incidentReport::displayReport(const int& indexNumber)
 		<< " | " << setw(18) << reporterName
 		<< " | " << setw(28) << incidentTitle
 		<< " | " << setw(19) << threatCategory
-		<< " | " << setw(8) << severity
-		<< " | " << setw(14) <<trackingID 
-		<< " | " << setw(14) <<incidentStatus << " |\n";
+		<< " | " << setw(8) << severityLevel
+		<< " | " << setw(14) << trackingID
+		<< " | " << setw(14) << incidentStatus << " |\n";
 	cout << "\t+----+--------------------+------------------------------+---------------------+----------+----------------+----------------+\n";
 } 
 void displayAllReport() {
@@ -264,13 +273,50 @@ void displayAllReport() {
 			<< " | " << setw(18) << i_reportData[i].reporterName
 			<< " | " << setw(28) << i_reportData[i].incidentTitle
 			<< " | " << setw(19) << i_reportData[i].threatCategory
-			<< " | " << setw(8) << i_reportData[i].severity
+			<< " | " << setw(8)  << i_reportData[i].severityLevel
 			<< " | " << setw(14) << i_reportData[i].trackingID
 			<< " | " << setw(14) << i_reportData[i].incidentStatus << " |\n";
 	}
 	cout << "\t+----+--------------------+------------------------------+---------------------+----------+----------------+----------------+\n";
 }
 
+// ------------  Input Report -----------------
+void incidentReport::inputReport() {
+	string severity;
+	char severityLevelChoice = 0;
+	
+	inputString("\tEnter reporter name: ", reporterName);
+	inputString("\tEnter incident title name: ", incidentTitle);
+	inputString("\tEnter threat category name like:\n\tPhishing,\n\tUnauthorized access\n\tDDos\n\tRansomware\n\tEnter your : ", threatCategory);
+	while (true)
+	{
+		cout << "\n\tSelect Severity level:"
+			<< "\n\t1. Low"
+			<< "\n\t2. Medium"
+			<< "\n\t3. High"
+			<< "\n\t4. Critical"
+			<< "\n\t Select Severity level: ";
+		cin >> severityLevelChoice;
+
+		if (isalpha(severityLevelChoice))
+		{
+			continue;
+		}
+		switch (severityLevelChoice)
+		{
+		case '1':severity = "Low";break;
+		case '2':severity = "Medium";break;
+		case '3':severity = "High";break;
+		case '4':severity = "Critical";break;
+		default: continue;
+		}
+		break;
+	}
+	severityLevel = severity;
+	trackingID = newTrackingID;
+	newTrackingID++;
+	incidentStatus = "In-Progress";
+}
 
 // Function DSUE - Delete.Search.Update.Exit
 void reportManagment()
@@ -287,7 +333,7 @@ void reportManagment()
 		// Header and listView
 		printHeader("\t\t\t\t\tIncident Report List", 125, '=');
 		displayAllReport();
-		cout << "\n\t\t\t\t[U] Update Status  [D] Delete Report  [S] Search Report  [E] Back to Menu";
+		cout << "\n\t\t\t[U] Update Status  [D] Delete Report  [S] Search Report [A] Add New Report  [E] Back to Menu";
 		printBar(125);
 
 		// Taking choice from user(admin) to perform edit task like D,S,U,E
@@ -324,15 +370,18 @@ void reportManagment()
 			else if (tolower(editChoice) == 'n') { break; }
 
 			break;
-			// [S] Search Report with differnt filters (By status, By tracking-ID)
-		case 'S':
-
+		// [S] Search Report with differnt filters (By status, By tracking-ID)
+		case 'S':searchByTrackingID();break;
+		// [A] Add new report to array
+		case 'A':
+			i_reportData[totalReportCount].inputReport();
+			totalReportCount++;
 			break;
 
-			// [E]  Exit to previous menu
+		// [E]  Exit to previous menu
 		case 'E':adminMenu("admin");break;
 
-			// [Default] if there is wrong input 
+		// [Default] if there is wrong input 
 		default:
 			cout << "\t\tInvalid choice, Kindly select available options (D,U,S,E)\n\t";
 			system("PAUSE");
@@ -345,13 +394,6 @@ void reportManagment()
 }
 
 // DBMF - Data Base(Arrays) Managment Functions
-
-/// <summary>
-/// This function is use to delete any index of an array
-/// </summary>
-/// <param name="isRepoterProfile">True: So thats mean its normal user how want to delte his account
-/// False: Its mean an admin is deleting report</param>
-/// <param name="indexNumber"></param>
 void deleteDataFromArray(bool isRepoterProfile, int indexNumber)
 {
 	if (isRepoterProfile)
@@ -372,7 +414,7 @@ void deleteDataFromArray(bool isRepoterProfile, int indexNumber)
 		i_reportData[indexNumber - 1].reporterName = "";
 		i_reportData[indexNumber - 1].incidentTitle = "";
 		i_reportData[indexNumber - 1].threatCategory = "";
-		i_reportData[indexNumber - 1].severity = "";
+		i_reportData[indexNumber - 1].severityLevel = "";
 		i_reportData[indexNumber - 1].incidentStatus = "";
 
 		// Shifting next-index data to upper index (which we removed)
@@ -381,15 +423,16 @@ void deleteDataFromArray(bool isRepoterProfile, int indexNumber)
 			i_reportData[i].reporterName = i_reportData[i + 1].reporterName;
 			i_reportData[i].incidentTitle = i_reportData[i + 1].incidentTitle;
 			i_reportData[i].threatCategory = i_reportData[i + 1].threatCategory;
-			i_reportData[i].severity = i_reportData[i + 1].severity;
+			i_reportData[i].severityLevel = i_reportData[i + 1].severityLevel;
 			i_reportData[i].incidentStatus = i_reportData[i + 1].incidentStatus;
 
 		}
 		totalReportCount--;
+		reportManagment();
+
 	}
 
 }
-
 string chooseIncidentStatus() {
 	int statusOption = 0;
 
@@ -421,7 +464,7 @@ void updateSingleReportStatus()
 	{
 		cout << "\n\tInvalid User ID.\n";
 		system("PAUSE");
-		reportManagment();
+		return;
 	}
 	i_reportData[selectUserID - 1].displayReport(selectUserID);
 	
@@ -453,10 +496,34 @@ void updateReportStatusInRange()
 		for (int i = firstUserReportIndex - 1; i <= lastUserReportIndex - 1; i++)
 		{
 			i_reportData[i].incidentStatus = newStatus;
-			i_reportData[i].displayReport(i + 1);
+			i_reportData[i].displayReport(i+1);
 
 		}
 		cout << "\n\tGIven lists status updated successfully!\n";
 		system("PAUSE");
 	}
+}
+void searchByTrackingID()
+{
+	int trackingIdToSearch=0;
+	bool isFound = false;
+	printHeader("\t\t\tSearch By Tracking ID", 125);
+	cout << "\n\tEnter Tracking-ID: ";
+	cin >> trackingIdToSearch;
+	for (int i = 0; i < totalReportCount; i++)
+	{
+		if (i_reportData[i].trackingID == trackingIdToSearch)
+		{
+			i_reportData[i].displayReport(i+1);
+			isFound = true;
+			system("PAUSE");
+			break;
+		}
+	}
+	if (!isFound)
+	{
+		cout << "\n\tData Not found with Tracking ID: " << trackingIdToSearch;
+		system("PAUSE");
+	}	
+
 }
