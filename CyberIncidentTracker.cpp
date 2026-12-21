@@ -198,22 +198,26 @@ void registerMenu()
 void mainMenu()
 {
 	int choice = 0;
-
-	printHeader("Cyber Incident Report System");
-	cout << "\n\t1.Login"
-		<< "\n\t2.Register"
-		<< "\n\t3.Exit"
-		<< "\n\n\tSelect any option: ";
-	cin >> choice;
-
-	switch (choice)
+	while (true)
 	{
-	case 1:loginMenu();break;
-	case 2:registerMenu();break;
-	case 3:cout << "\n\tExiting system.\n";return;
-	default:
-		cout << "\n\tInvalid option! Choose 1-3.\n\t";
-		system("PAUSE");
+		system("CLS");
+
+		printHeader("Cyber Incident Report System");
+		cout << "\n\t1.Login"
+			<< "\n\t2.Register"
+			<< "\n\t3.Exit"
+			<< "\n\n\tSelect any option: ";
+		cin >> choice;
+
+		switch (choice)
+		{
+		case 1:loginMenu();break;
+		case 2:registerMenu();break;
+		case 3:cout << "\n\tExiting system.\n";return;
+		default:
+			cout << "\n\tInvalid option! Choose 1-3.\n\t";
+			system("PAUSE");
+		}
 	}
 }
 
@@ -363,7 +367,7 @@ void incidentReport::inputReport() {
 	string severity;
 	char severityLevelChoice = 0;
 	
-	inputString("\tEnter reporter name: ", reporterName);
+	reporterName = currentLoggedInUser;
 	inputString("\tEnter incident title name: ", incidentTitle);
 	inputString("\tEnter threat category (Phishing, Unauthorized Access, DDoS, Ransomware): ", threatCategory);
 	while (true)
