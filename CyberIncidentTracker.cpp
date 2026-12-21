@@ -65,10 +65,13 @@ string chooseIncidentStatus();
 const int MAX_USERS = 35;
 const int MAX_REPORT_SIZE = 35;
 user users[MAX_USERS] = {
+	// ID,	Username,	password,	role
 			{ 1,"0", "0","s-admin"},
-			{ 2,"Ali", "0001","user"},
+			{ 2,"Alberto", "0001","user"},
 			{ 3,"Zeeshan Haider","0002","user"},
-			{ 4,"Sam Altman", "0003","user"}
+			{ 4,"Abbas Ali Askari","0101","user"},
+			{ 5,"Jensuan Huang","1212""user"},
+			{ 6,"Sam Altman", "0003","user"}
 };
 
 incidentReport i_reportData[MAX_REPORT_SIZE] = {
@@ -79,7 +82,7 @@ incidentReport i_reportData[MAX_REPORT_SIZE] = {
 		{10013,"Jensuan Huang","Third-Party Supply Chain Leak & Ransomware Extortion Claims","Ransomware","Medium","Solved"},
 		{10014,"Sam Altman","OpenAI Rogue AI Agent Sandbox Escape & Internal Cluster Compromise","Unauthorized Access","Critical","Investigating"}
 };
-int totalUserCount = 4;
+int totalUserCount = 6;
 int totalReportCount = 5;
 int newTrackingID = 10015;
 int newUserID = 5;
@@ -253,27 +256,28 @@ void adminMenu(const string& loggedInRole)
 	}
 }
 void userMenu() {
-	int choice = 0;
+	char choice = 0;
 	while (true)
 	{
 		system("CLS");
 		printHeader("User Portal - " + currentLoggedInUser);
 		cout << "\n\t1. Submit New Incident Report"
 			<< "\n\t2. Search Report by Tracking ID"
-			<< "\n\t3. Logout"
+			<< "\n\t3. View All Reports "
+			<< "\n\t4. Logout"
 		    << "\n\n\tSelect any option: ";
 		cin>>choice;
 
 		switch (choice)
 		{
-		case 1:
+		case '1':
 			if (totalReportCount < MAX_REPORT_SIZE)
 			{
 				system("CLS");
 				printHeader("Submit New Incident Report");
 				i_reportData[totalReportCount].inputReport();
 				i_reportData[totalReportCount].reporterName = currentLoggedInUser;
-				cout << "\n\tReport Submitted! Your Tracking ID is: " << i_reportData[totalReportCount].trackingID << "\n\t";
+				cout << "\n\tReport Submitted! Your Tracking ID is: [" << i_reportData[totalReportCount].trackingID << "]\n\t";
 				totalReportCount++;
 			}
 			else
@@ -282,10 +286,20 @@ void userMenu() {
 			}
 			system("PAUSE");
 			break;
-		case 2:
+		case '2':
 			searchByTrackingID();
 			break;
-		case 3:
+		case '3':
+			for (int i = 0; i < totalReportCount; i++)
+			{
+				if (i_reportData[i].reporterName == currentLoggedInUser)
+				{
+					i_reportData[i].displayReport(i);
+				}
+			}
+			system("PAUSE");
+			break;
+		case '4':
 			currentLoggedInUser = "";
 			return;
 		default:
@@ -368,16 +382,16 @@ void incidentReport::inputReport() {
 	char severityLevelChoice = 0;
 	
 	reporterName = currentLoggedInUser;
-	inputString("\tEnter incident title name: ", incidentTitle);
+	inputString("\n\tEnter incident title name: ", incidentTitle);
 	inputString("\tEnter threat category (Phishing, Unauthorized Access, DDoS, Ransomware): ", threatCategory);
 	while (true)
 	{
-		cout << "\n\tSelect Severity level:"
+		cout << "\tSelect Severity level:"
 			<< "\n\t1. Low"
 			<< "\n\t2. Medium"
 			<< "\n\t3. High"
 			<< "\n\t4. Critical"
-			<< "\n\t Select Severity level: ";
+			<< "\n\tSelect Severity level: ";
 		cin >> severityLevelChoice;
 
 		if (isalpha(severityLevelChoice))
@@ -459,11 +473,10 @@ void reportManagment()
 			cin >> userEditChoice;
 
 			// Switch 2 (inner-switch) : This switch is use to perform update status task in 2 diff ways case 1: case 2: is handling these two methods
-			switch (userEditChoice)
-			{
-				case 1:updateSingleReportStatus();break;
-				case 2:updateReportStatusInRange();break;
-			}
+			if (userEditChoice == 1) updateSingleReportStatus();
+			else if (userEditChoice == 2) updateReportStatusInRange();
+			else { cout << "\n\tInvalid option!\n\t"; system("PAUSE"); }
+			
 			break;
 		// [D] Delete user report from list
 		case 'D':
