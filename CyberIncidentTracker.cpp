@@ -11,7 +11,6 @@
 #include <string>
 using namespace std;
 
-
 // ====================== Structs =======================
 struct incidentReport {
 	int trackingID;
@@ -86,6 +85,7 @@ incidentReport i_reportData[MAX_REPORT_SIZE] = {
 		{10013,"Jensuan Huang","Third-Party Supply Chain Leak & Ransomware Extortion Claims","Ransomware","Medium","Solved"},
 		{10014,"Sam Altman","OpenAI Rogue AI Agent Sandbox Escape & Internal Cluster Compromise","Unauthorized Access","Critical","Investigating"}
 };
+
 int totalUserCount = 7;
 int totalReportCount = 5;
 int newTrackingID = 10015;
@@ -283,7 +283,6 @@ void userMenu() {
 				system("CLS");
 				printHeader("Submit New Incident Report");
 				i_reportData[totalReportCount].inputReport();
-				i_reportData[totalReportCount].reporterName = currentLoggedInUser;
 				cout << "\n\tReport Submitted! Your Tracking ID is: [" << i_reportData[totalReportCount].trackingID << "]\n\t";
 				totalReportCount++;
 			}
