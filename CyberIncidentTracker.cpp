@@ -31,7 +31,7 @@ struct user {
 	string password;
 	string role;		// s-admin/admin or user
 
-	void displayUserList(int);
+	void displayUserList(int&);
 	void inputNewUserData();
 };
 
@@ -39,8 +39,7 @@ struct user {
 // Utility Functions
 void printHeader(const string&,const int& = 44, const char& = '=');
 void printBar(const int& = 44, const char& = '=');
-void printDataInBox(const string&, const string&);
-void inputString(const string&, string&);
+string inputString(const string&, string&);
 int inputInt(const string&, int& );
 string truncateText(string, size_t );
 
@@ -51,6 +50,7 @@ void updateReportStatusInRange();
 void searchByTrackingID();				
 bool isPasswordStrong(string& );
 string encryptPassword(string&);
+string decryptPassword(string&);
 
 // Menus
 void mainMenu();
@@ -68,14 +68,14 @@ string chooseIncidentStatus();
 const int MAX_USERS = 35;
 const int MAX_REPORT_SIZE = 35;
 user users[MAX_USERS] = {
-	// ID,	Username,	password,	role
-			{ 1,"Sir Osama", "Admin#1","s-admin"},
-			{ 2,"Hashir", "Admin#2","admin"},
-			{ 3,"Alberto", "0001","user"},
-			{ 4,"Zeeshan Haider","0002","user"},
-			{ 5,"Abbas Ali Askari","0101","user"},
-			{ 6,"Jensuan Huang","1212","user"},
-			{ 7,"Sam Altman", "0003","user"}
+	// ID,	Username,	password,	role		|| Just revealing these pas to test system
+	{ 1,"Sir Osama", "Dgplq&4","s-admin"},		// pass: Admin#1
+	{ 2,"Hashir", "Dgplq&5","admin"},			// pass: admin#2
+	{ 3,"Alberto", "DoehuwrC3","user"},			// pass: Alberto@0
+	{ 4,"Zeeshan Haider","]hhvkdqC4","user"},
+	{ 5,"Abbas Ali Askari","DeedvC5","user"},
+	{ 6,"Jensuan Huang","Qylgld&4","user"},
+	{ 7,"Sam Altman", "RshqDl&5","user"}
 };
 
 incidentReport i_reportData[MAX_REPORT_SIZE] = {
@@ -114,17 +114,11 @@ void printHeader(const string& title, const int& lengthOfBorder, const char& ch)
 	cout << "\n\t\t" << title;
 	printBar(lengthOfBorder, ch);
 }
-void printDataInBox(const string& heading, const string& value)
-{
-	cout << "\n+-----------+"
-		<< "\n|" << heading << "  | "
-		<< "\n|" << value << "  |"
-		<< "\n+-----------+";
-}
-void inputString(const string& outputText, string& inputText)
+string inputString(const string& outputText, string& inputText)
 {
 	cout << outputText;
 	getline(cin >> ws, inputText);
+	return inputText;
 }
 string truncateText(string text, size_t maxLength)
 {
@@ -169,7 +163,7 @@ void loginMenu() {
 
 		inputString("\n\tUsername: ", inputUsername);
 		inputString("\tPassword: ", inputPassword);
-
+		encryptPassword(inputPassword);
 		for (int i = 0; i < totalUserCount; i++)
 		{
 			if ((users[i].userName == inputUsername) && (users[i].password == inputPassword))
@@ -230,9 +224,8 @@ void mainMenu()
 		printHeader("Cyber Incident Report System");
 		cout << "\n\t1.Login"
 			<< "\n\t2.Register"
-			<< "\n\t3.Exit"
-			<< "\n\n\tSelect any option: ";
-		cin >> choice;
+			<< "\n\t3.Exit";
+		inputInt("\n\n\tSelect any option: ", choice);
 
 		switch (choice)
 		{
@@ -253,7 +246,6 @@ void adminMenu(const string& loggedInRole)
 	while (true) {
 		system("CLS");
 		printHeader(greeting);
-		//printDataInBox("Report","15");
 		cout << "\n\t1.View All Reports"
 			<< "\n\t2.User Managment"
 			<< "\n\t3.logout";
@@ -301,9 +293,7 @@ void userMenu() {
 			}
 			system("PAUSE");
 			break;
-		case 2:
-			searchByTrackingID();
-			break;
+		case 2:searchByTrackingID();break;
 		case 3:
 			for (int i = 0; i < totalReportCount; i++)
 			{
@@ -314,9 +304,7 @@ void userMenu() {
 			}
 			system("PAUSE");
 			break;
-		case 4:
-			currentLoggedInUser = "";
-			return;
+		case 4:currentLoggedInUser = "";return;
 		default:
 			cout << "\n\tInvalid choice!\n\t";
 			system("PAUSE");
@@ -325,9 +313,8 @@ void userMenu() {
 }
 
 // ======================== DISPLAY LIST VIEWS (User/Reports) ====================
-void user::displayUserList(int indexNumber)
+void user::displayUserList(int& indexNumber)
 {
-	
 	cout << "\n\t+----+--------------------+--------------------+--------------+\n";
 	cout << "\t| " << left << setw(2) << "ID"
 		<< " | " << left << setw(18) << "User Name"
@@ -460,6 +447,7 @@ void user::inputNewUserData()
 				<< "\n\t4. At least 1 digit 1,2,7\n";
 		}
 		else {
+			encryptPassword(password);
 			break;
 		}
 	}
@@ -474,10 +462,6 @@ void reportManagment()
 
 	while (true) {
 		system("CLS");
-
-		//TODO: Delete this output line
-		cout << totalReportCount;
-
 		// Header and listView
 		printHeader("\t\t\t\t\tIncident Report List", 125, '=');
 		displayAllReport();
@@ -494,11 +478,10 @@ void reportManagment()
 		case 'U':
 			printHeader("\t\t\t\t\tUpdate User Report Status", 125, '=');
 			cout << "\n\tSelect action you want to perform: "
-				 << "\n\n\t1.Update Single User Status"
-				 << "\n\t2.Update User Status From Range (e.g: 3~N)"
-				 << "\n\n\tSelect your option: ";
-			cin >> userEditChoice;
-
+				<< "\n\n\t1.Update Single User Status"
+				<< "\n\t2.Update User Status From Range (e.g: 3~N)";
+			inputInt("\n\n\tSelect your option: ", userEditChoice);
+			
 			// Switch 2 (inner-switch) : This switch is use to perform update status task in 2 diff ways case 1: case 2: is handling these two methods
 			if (userEditChoice == 1) updateSingleReportStatus();
 			else if (userEditChoice == 2) updateReportStatusInRange();
@@ -507,8 +490,7 @@ void reportManagment()
 			break;
 		// [D] Delete user report from list
 		case 'D':
-			cout << "\tEnter any User-ID to Delete: ";
-			cin >> selectUserID;
+			inputInt("\tEnter any User - ID to Delete :", selectUserID);
 
 			cout << "\n\t\t\t\tAre you sure?\n\t\tYou want to delete IncidentReport-ID \'" << selectUserID << "\' \n\t\t\tYes or No [y/N] : ";
 			cin >> editChoice;
@@ -730,8 +712,7 @@ void searchByTrackingID()
 	int trackingIdToSearch=0;
 	bool isFound = false;
 	printHeader("\t\t\tSearch By Tracking ID", 125);
-	cout << "\n\tEnter Tracking-ID: ";
-	cin >> trackingIdToSearch;
+	inputInt("\n\tEnter Tracking-ID: ", trackingIdToSearch);
 	for (int i = 0; i < totalReportCount; i++)
 	{
 		if (i_reportData[i].trackingID == trackingIdToSearch)
@@ -751,7 +732,10 @@ void searchByTrackingID()
 }
 bool isPasswordStrong(string& password)
 {
-	bool hasUpper, hasLower, hasSymbol, hasNumber;
+	bool hasUpper  = false;
+	bool hasLower  = false;
+	bool hasSymbol = false;
+	bool hasNumber =false;
 
 	if (password.length() < 6)
 	{	
@@ -775,4 +759,14 @@ string encryptPassword(string& passwordToEncrypt)
 		passwordToEncrypt[i] += key;
 	}
 	return passwordToEncrypt;
+}
+// [Helper Function / Only for system devloper]
+string decryptPassword(string& passwordToDecrypt)
+{
+	int key = 3;
+	for (int i = 0; i < passwordToDecrypt.length(); i++)
+	{
+		passwordToDecrypt[i] -= key;
+	}
+	return passwordToDecrypt;
 }
