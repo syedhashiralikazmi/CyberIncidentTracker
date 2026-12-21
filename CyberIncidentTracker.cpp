@@ -49,6 +49,8 @@ void deleteDataFromArray(bool, int);
 void updateSingleReportStatus();			
 void updateReportStatusInRange();			
 void searchByTrackingID();				
+bool isPasswordStrong(string& );
+string encryptPassword(string&);
 
 // Menus
 void mainMenu();
@@ -67,12 +69,13 @@ const int MAX_USERS = 35;
 const int MAX_REPORT_SIZE = 35;
 user users[MAX_USERS] = {
 	// ID,	Username,	password,	role
-			{ 1,"0", "0","s-admin"},
-			{ 2,"Alberto", "0001","user"},
-			{ 3,"Zeeshan Haider","0002","user"},
-			{ 4,"Abbas Ali Askari","0101","user"},
-			{ 5,"Jensuan Huang","1212""user"},
-			{ 6,"Sam Altman", "0003","user"}
+			{ 1,"Sir Osama", "Admin#1","s-admin"},
+			{ 2,"Hashir", "Admin#2","admin"},
+			{ 3,"Alberto", "0001","user"},
+			{ 4,"Zeeshan Haider","0002","user"},
+			{ 5,"Abbas Ali Askari","0101","user"},
+			{ 6,"Jensuan Huang","1212","user"},
+			{ 7,"Sam Altman", "0003","user"}
 };
 
 incidentReport i_reportData[MAX_REPORT_SIZE] = {
@@ -83,7 +86,7 @@ incidentReport i_reportData[MAX_REPORT_SIZE] = {
 		{10013,"Jensuan Huang","Third-Party Supply Chain Leak & Ransomware Extortion Claims","Ransomware","Medium","Solved"},
 		{10014,"Sam Altman","OpenAI Rogue AI Agent Sandbox Escape & Internal Cluster Compromise","Unauthorized Access","Critical","Investigating"}
 };
-int totalUserCount = 6;
+int totalUserCount = 7;
 int totalReportCount = 5;
 int newTrackingID = 10015;
 int newUserID = 5;
@@ -149,6 +152,7 @@ int inputInt(const string& outputText, int& inputIntValue)
 		}
 	}
 }
+
 //  ================== Login & Registration =======================
 void loginMenu() {
 	string inputUsername;
@@ -241,7 +245,6 @@ void mainMenu()
 		}
 	}
 }
-
 void adminMenu(const string& loggedInRole)
 {
 	string greeting = "Welcome, " + currentLoggedInUser + "("+loggedInRole+")";
@@ -445,7 +448,21 @@ void user::inputNewUserData()
 			break;
 		}
 	}
-	inputString("\tEnter Password: ", password);
+	while (true)
+	{
+		inputString("\tEnter Password: ", password);
+		if (!isPasswordStrong(password))
+		{
+			cout << "\n\t[Week Password] Full fill these instruction"
+				<< "\n\t1. At least 1 upper case letter"
+				<< "\n\t2. At least 1 lower case letter"
+				<< "\n\t3. At least 1 symbol @#$"
+				<< "\n\t4. At least 1 digit 1,2,7\n";
+		}
+		else {
+			break;
+		}
+	}
 }
 
 // =========================== ADMIN MANAGMENT ======================================
@@ -585,11 +602,13 @@ void userManagment()
 		}
 	}
 }
-// DBMF - Data Base(Arrays) Managment Functions
+
+// =========================== DBMF - Data Base(Arrays) Managment Functions ========================
 void deleteDataFromArray(bool isRepoterProfile, int indexNumber)
 {
 	if (isRepoterProfile)
 	{
+		bool isDeleteSelfAccount = users[indexNumber - 1].userName == currentLoggedInUser;
 		if (users[indexNumber - 1 ].role == "s-admin" || indexNumber-1 == 0) {
 			cout << "\n\t[WARNING] Access Denied! Main Admin account cannot be deleted.\n";
 			system("PAUSE");
@@ -604,6 +623,10 @@ void deleteDataFromArray(bool isRepoterProfile, int indexNumber)
 			users[indexNumber - 1].password = users[indexNumber + 1].password;
 			users[indexNumber - 1].role = users[indexNumber + 1].role;
 			users[indexNumber - 1].userName = users[indexNumber + 1].userName;
+			if (isDeleteSelfAccount)
+			{
+				mainMenu();
+			}
 			totalUserCount--;
 		}
 		return;
@@ -635,21 +658,23 @@ void deleteDataFromArray(bool isRepoterProfile, int indexNumber)
 string chooseIncidentStatus() {
 	int statusOption = 0;
 
-	cout << "\n\tChange Status to:\n"
-		<< "\n\t1. In-Progress"
-		<< "\n\t2. Investigating"
-		<< "\n\t3. Solved"
-		<< "\n\n\tSelect any option: ";
-	cin >> statusOption;
-
-	switch (statusOption)
+	while (true)
 	{
-	case 1:return "In-Progress";break;
-	case 2:return "Investigating";break;
-	case 3:return "Solved";break;
-	default:
-		cout << "Invalid option Update Canceled.....";
-		return "";
+		cout << "\n\tChange Status to:\n"
+			<< "\n\t1. In-Progress"
+			<< "\n\t2. Investigating"
+			<< "\n\t3. Solved";
+		inputInt("\n\n\tSelect any option: ",statusOption);
+
+		switch (statusOption)
+		{
+			case 1:return "In-Progress";break;
+			case 2:return "Investigating";break;
+			case 3:return "Solved";break;
+			default:
+				cout << "\n\t\tInvalid option Try Again.....";
+				continue;
+		}
 	}
 	
 }
@@ -679,17 +704,15 @@ void updateReportStatusInRange()
 {
 	int firstUserReportIndex, lastUserReportIndex;
 	string newStatus = chooseIncidentStatus();
-	
-	cout << "Enter first User-ID : ";
-	cin >> firstUserReportIndex;
-	cout << "Enter last User-ID:";
-	cin >> lastUserReportIndex;
+
+	inputInt("\nEnter first User-ID : ", firstUserReportIndex);
+	inputInt("\nEnter last User-ID : ", lastUserReportIndex);
 
 	if (firstUserReportIndex < 1 || lastUserReportIndex > totalReportCount || firstUserReportIndex > lastUserReportIndex)
 	{
 		cout << "\n\tInvalid Range";
 		system("PAUSE");
-		reportManagment();
+		return;
 	}
 	else {
 		for (int i = firstUserReportIndex - 1; i <= lastUserReportIndex - 1; i++)
@@ -725,4 +748,31 @@ void searchByTrackingID()
 		system("PAUSE");
 	}	
 
+}
+bool isPasswordStrong(string& password)
+{
+	bool hasUpper, hasLower, hasSymbol, hasNumber;
+
+	if (password.length() < 6)
+	{	
+		return false;
+	}
+	for (int i = 0; i < password.length(); i++)
+	{
+		if (isupper(password[i])) { hasUpper = true; }
+		if (islower(password[i])) { hasLower = true; }
+		if (islower(password[i])) { hasSymbol = true;}
+		if (islower(password[i])) { hasNumber = true;}
+	}
+	return hasUpper && hasLower && hasSymbol && hasNumber;
+
+}
+string encryptPassword(string& passwordToEncrypt)
+{
+	int key = 3;
+	for (int i = 0; i < passwordToEncrypt.length(); i++)
+	{
+		passwordToEncrypt[i] += key;
+	}
+	return passwordToEncrypt;
 }
