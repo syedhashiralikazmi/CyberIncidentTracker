@@ -41,6 +41,7 @@ void printHeader(const string&,const int& = 44, const char& = '=');
 void printBar(const int& = 44, const char& = '=');
 void printDataInBox(const string&, const string&);
 void inputString(const string&, string&);
+int inputInt(const string&, int& );
 string truncateText(string, size_t );
 
 // Database Management Functions
@@ -130,7 +131,24 @@ string truncateText(string text, size_t maxLength)
 	}
 	return text;
 }
-
+int inputInt(const string& outputText, int& inputIntValue) 
+{
+	while (true)
+	{
+		cout << outputText;
+		if (cin >> inputIntValue)
+		{
+			cin.ignore(10000, '\n');
+			return inputIntValue;
+		}
+		else
+		{
+			cout << "\t[Error] Invalid input! Please enter a valid number.\n";
+			cin.clear();
+			cin.ignore(10000, '\n');
+		}
+	}
+}
 //  ================== Login & Registration =======================
 void loginMenu() {
 	string inputUsername;
@@ -228,21 +246,16 @@ void adminMenu(const string& loggedInRole)
 {
 	string greeting = "Welcome, " + currentLoggedInUser + "("+loggedInRole+")";
 	int choice = 0;
-	int selectUserID = 0;
-	int userEditChoice = 0;
 	
-	char editChoice = '0';
-
 	while (true) {
 		system("CLS");
 		printHeader(greeting);
 		//printDataInBox("Report","15");
 		cout << "\n\t1.View All Reports"
 			<< "\n\t2.User Managment"
-			<< "\n\t3.logout"
-			<< "\n\n\tSelect any option: ";
-		cin >> choice;
+			<< "\n\t3.logout";
 
+		inputInt("\n\n\tSelect any option: ", choice);
 		switch (choice)
 		{
 			// Case 1: ListView of Incident Report and Edit Report Functionality
@@ -256,7 +269,7 @@ void adminMenu(const string& loggedInRole)
 	}
 }
 void userMenu() {
-	char choice = 0;
+	int choice = 0;
 	while (true)
 	{
 		system("CLS");
@@ -264,13 +277,12 @@ void userMenu() {
 		cout << "\n\t1. Submit New Incident Report"
 			<< "\n\t2. Search Report by Tracking ID"
 			<< "\n\t3. View All Reports "
-			<< "\n\t4. Logout"
-		    << "\n\n\tSelect any option: ";
-		cin>>choice;
-
+			<< "\n\t4. Logout";
+	
+		inputInt("\n\n\tSelect any option: ", choice);
 		switch (choice)
 		{
-		case '1':
+		case 1:
 			if (totalReportCount < MAX_REPORT_SIZE)
 			{
 				system("CLS");
@@ -286,10 +298,10 @@ void userMenu() {
 			}
 			system("PAUSE");
 			break;
-		case '2':
+		case 2:
 			searchByTrackingID();
 			break;
-		case '3':
+		case 3:
 			for (int i = 0; i < totalReportCount; i++)
 			{
 				if (i_reportData[i].reporterName == currentLoggedInUser)
@@ -299,7 +311,7 @@ void userMenu() {
 			}
 			system("PAUSE");
 			break;
-		case '4':
+		case 4:
 			currentLoggedInUser = "";
 			return;
 		default:
@@ -379,7 +391,7 @@ void displayAllReport() {
 // ====================== INPUT FUNCTION (Report/User) =============================
 void incidentReport::inputReport() {
 	string severity;
-	char severityLevelChoice = 0;
+	int severityLevelChoice = 0;
 	
 	reporterName = currentLoggedInUser;
 	inputString("\n\tEnter incident title name: ", incidentTitle);
@@ -390,21 +402,18 @@ void incidentReport::inputReport() {
 			<< "\n\t1. Low"
 			<< "\n\t2. Medium"
 			<< "\n\t3. High"
-			<< "\n\t4. Critical"
-			<< "\n\tSelect Severity level: ";
-		cin >> severityLevelChoice;
+			<< "\n\t4. Critical";
 
-		if (isalpha(severityLevelChoice))
-		{
-			continue;
-		}
+		inputInt("\n\tSelect Severity level: ", severityLevelChoice);
+
 		switch (severityLevelChoice)
 		{
-		case '1':severity = "Low";break;
-		case '2':severity = "Medium";break;
-		case '3':severity = "High";break;
-		case '4':severity = "Critical";break;
-		default: continue;
+			case 1:severity = "Low";break;
+			case 2:severity = "Medium";break;
+			case 3:severity = "High";break;
+			case 4:severity = "Critical";break;
+			default: cout << "\t[Error] Only from 1 to 4 \n";
+				continue;
 		}
 		break;
 	}
@@ -448,6 +457,7 @@ void reportManagment()
 
 	while (true) {
 		system("CLS");
+
 		//TODO: Delete this output line
 		cout << totalReportCount;
 
