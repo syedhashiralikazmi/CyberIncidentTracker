@@ -34,6 +34,8 @@ Note: This program uses `system("CLS")` and `system("PAUSE")`, so it is meant fo
 
 ## Author
 Syed Hashir Ali Kazmi
+
 Powered by : SPORIMEstudio
+
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/syedhashiralikazmi)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/syed-hashir-ali-kazmi-74648840a/)
